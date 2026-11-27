@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>吉祥话滚轮生成器</title>
-<meta name="description" content="选场合、挑节日、定发送人，摇出一句不出错的吉祥话。滚轮可以叠、可以删，双击改字，一键复制。">
+<meta name="description" content="选场合、挑节日、定发送人，摇出一句不出错的吉祥话。滚轮能拖能叠能删，双击改字，旁边一键复制。">
 <meta name="theme-color" content="#b3342f">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧧</text></svg>">
 <style>
@@ -30,7 +30,6 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
 .head p{margin:0 0 18px;color:var(--seed-muted);font-size:13px;line-height:1.7}
 .panel{background:var(--card-bg);border:1px solid var(--border-standard);border-radius:14px;
   padding:18px;box-shadow:0 12px 32px rgba(96,62,28,.07)}
-.foot{margin-top:16px;font-size:12px;color:var(--seed-muted);display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:520px){.wrap{padding:24px 12px 40px}.panel{padding:14px;border-radius:12px}}
 <style>
   #jxh{font-family:var(--font-sans);font-size:13px;color:var(--seed-fg);font-weight:400}
@@ -46,8 +45,6 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   /* 节日：比场合短一档的 chip，两行会自动折 */
   #jxh .jxh-fest{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
   #jxh .jxh-fest .jxh-ch{padding:4px 7px;font-size:12px}
-  #jxh .jxh-n{font-size:10px;font-weight:400;color:var(--seed-muted);margin-left:2px}
-  #jxh .jxh-ch.is-on .jxh-n{color:inherit;opacity:.75}
   #jxh .jxh-lab{font-size:12px;color:var(--seed-muted);margin-right:2px}
   #jxh .jxh-ch{appearance:none;background:transparent;border:1px solid var(--border-standard);border-radius:6px;
     padding:5px 9px;min-height:32px;cursor:pointer;font-weight:400}
@@ -59,9 +56,11 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   #jxh .jxh-field{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--seed-muted)}
   #jxh select{font-family:inherit;font-size:13px;color:var(--seed-fg);background:var(--card-bg);
     border:1px solid var(--border-standard);border-radius:6px;padding:4px 6px;min-height:30px}
-  /* 句子行：看起来就是一条文本框 */
-  #jxh .jxh-sent{margin-top:12px;padding:12px 12px 11px;border:1px solid var(--border-standard);border-radius:8px;
+  /* 句子行：看起来就是一条文本框，复制按钮单独挂在右边 */
+  #jxh .jxh-sentwrap{display:flex;gap:8px;align-items:stretch;margin-top:12px}
+  #jxh .jxh-sent{flex:1;min-width:0;padding:12px 12px 11px;border:1px solid var(--border-standard);border-radius:8px;
     background:var(--card-bg);line-height:32px;min-height:56px;word-break:break-all}
+  #jxh .jxh-copybtn{flex:0 0 auto;align-self:stretch;padding:0 14px;font-size:13px}
   #jxh .jxh-cp{display:inline-block;padding:0 6px;margin:1px 0;border-radius:5px;cursor:pointer;
     border:1px solid transparent;line-height:30px;vertical-align:middle}
   #jxh .jxh-cp:hover{background:var(--fill-1)}
@@ -91,7 +90,13 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   #jxh .jxh-w::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-4px;width:0;height:0;
     border:4px solid transparent;border-bottom-color:var(--seed-primary);opacity:0}
   #jxh .jxh-w.is-sel::before{opacity:1}
-  #jxh .jxh-wh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--seed-muted)}
+  #jxh .jxh-wh{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--seed-muted)}
+  #jxh .jxh-wh b{flex:1;font-weight:500}
+  #jxh .jxh-mv{appearance:none;background:none;border:0;cursor:grab;color:var(--seed-muted);
+    font-size:14px;line-height:1;padding:2px 4px;min-height:16px;touch-action:none}
+  #jxh .jxh-mv:hover{color:var(--seed-primary)}
+  #jxh .jxh-mv.is-drag{cursor:grabbing;color:var(--seed-primary)}
+  #jxh .jxh-w.is-moving{transition:none;z-index:3}
   #jxh .jxh-x{appearance:none;background:none;border:0;cursor:pointer;color:var(--seed-muted);
     font-size:14px;line-height:1;padding:2px 4px;min-height:16px}
   #jxh .jxh-x:hover{color:var(--viz-series-1)}
@@ -111,12 +116,6 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     border-radius:6px;cursor:pointer;font-size:12px;font-weight:400}
   #jxh .jxh-nav button:hover{background:var(--fill-2)}
   #jxh .jxh-empty{font-size:12px;color:var(--seed-muted);padding:10px 2px}
-  #jxh details{margin-top:12px}
-  #jxh summary{cursor:pointer;font-size:12px;color:var(--seed-muted);min-height:32px;display:flex;align-items:center}
-  #jxh table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
-  #jxh td{padding:4px 6px;border-bottom:1px solid var(--border-subtle);vertical-align:top;color:var(--seed-muted)}
-  #jxh td.k{color:var(--seed-fg);white-space:nowrap}
-  #jxh .jxh-cap{font-size:12px;font-weight:500;color:var(--seed-fg);margin-top:10px}
 </style>
 </style>
 </head>
@@ -124,7 +123,7 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
 <div class="wrap">
   <header class="head">
     <h1>吉祥话滚轮生成器</h1>
-    <p>选场合、挑节日、定发给谁，每个轮子摇一个词，拼成一句不出错的祝福。滚轮能重复叠，句子能双击改，复制了就能发。</p>
+    <p>选场合、挑节日、定发给谁，每个轮子摇一个词，拼成一句不出错的祝福。轮子能重复叠、按住 ⠿ 能拖着换位置，句子能双击改，旁边一键复制。</p>
   </header>
   <main class="panel">
 <div id="jxh">
@@ -147,19 +146,20 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     <span class="jxh-sub">这两项会直接删掉轮格里不合的词。</span>
   </div>
 
-  <div class="jxh-sent" id="jxh-sent" aria-live="polite"></div>
+  <div class="jxh-sentwrap">
+    <div class="jxh-sent" id="jxh-sent" aria-live="polite"></div>
+    <button type="button" class="jxh-btn jxh-copybtn" id="jxh-copy">复制这句</button>
+  </div>
 
   <div class="jxh-pick" id="jxh-pick" role="group" aria-label="加哪个滚轮" hidden></div>
 
   <div class="jxh-bar">
-    <button type="button" class="jxh-btn" id="jxh-copy">复制这句</button>
     <button type="button" class="jxh-btn is-ghost" id="jxh-roll">换一批</button>
     <button type="button" class="jxh-btn is-ghost" id="jxh-undo" disabled>撤销</button>
     <span class="jxh-sub" id="jxh-stat" aria-live="polite"></span>
   </div>
 
   <div class="jxh-belt" id="jxh-belt"></div>
-  <details><summary>场合、节日、发送人是怎么改动滚轮的</summary><div id="jxh-how"></div></details>
 </div>
 
 <script>
@@ -210,7 +210,7 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       I("恭贺贵府升学之喜",["sx"],[],[],[],[],"书"),
       I("听说你住院了",["kf"],[],["ld","kh"],[],[],"暖"),
       I("闻君微恙，盼早康泰",["kf"],[],[],[],[],"书"),
-      I("敬颂大安，愿早恢复",["kf"],[],[],[],[],"书"),
+      I("敬颂大安，早日康复",["kf"],[],[],[],[],"书"),
       I("高升了？该请客",["sz"],[],["ld","kh","ls","zb"],[],["kid","young","mid"],"网"),
       I("开业大吉",["sz"]),
       I("一岁一礼一寸欢喜",["sr"],[],["ld","kh","ls","zb"],[],[],"网"),
@@ -225,7 +225,25 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       I("喜结良缘",["hy"],[],[],[],[],"书"),
       I("恭贺高升",["sz"],[],[],[],[],"书"),
       I("开业志喜",["sz"],[],[],[],[],"书"),
-      I("贵府出了高材生",["sx"],[],[],[],[],"暖")
+      I("贵府出了高材生",["sx"],[],[],[],[],"暖"),
+      // 起句再补一批：生日、升学、康复、开业各有各的开场，不用都从「祝你」起
+      I("寿星请上座",["sr"],[],["ld","kh","ls","zb"],[],["kid","young","mid"],"网"),
+      I("今天你最大",["sr"],[],["ld","kh","ls","zb"],[],["kid","young"],"网"),
+      I("岁岁常相见",["sr"],[],[],[],[],"暖"),
+      I("良辰吉日",["hy"],[],[],[],[],"书"),
+      I("捷报频传",["sx"],[],[],[],[],"书"),
+      I("榜上有名",["sx"],[],[],[],[],"暖"),
+      I("安心静养",["kf"],[],[],[],[],"暖"),
+      I("身体要紧",["kf"],[],[],[],[],"暖"),
+      I("新店开张",["sz"],[],[],[],[],"暖"),
+      I("旗开得胜",["sz","sx"],[],[],[],[],"书"),
+      I("开工大吉",["sz"],[],[],[],[],"暖"),
+      I("年味正浓",["jr"],[],[],[],[],"暖"),
+      I("佳节又至",["jr"],[],[],[],[],"书"),
+      I("春回大地",["jr"],[],[],[],[],"暖"),
+      I("见字如面",[],[],[],[],[],"书"),
+      I("展信舒颜",[],[],[],[],[],"书"),
+      I("别来无恙",[],[],[],[],[],"暖")
     ]},
     {k:"four",name:"四字",kind:"按字数：4 字",items:[
       I("万事如意",[],["za"]),
@@ -247,7 +265,50 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       I("早日退休",[],["za"],["ld","kh","ls","zb","fm"],[],["mid","old"],"网"),
       I("事业蒸腾",["sz"],[],["lr"]),
       I("招财进宝",["sz"],[],["ls"],[],["mid","old"]),
-      I("不负韶华",["sx"],[],["ld","kh"],[],[],"网")
+      I("不负韶华",["sx"],[],["ld","kh"],[],[],"网"),
+      // 通用四字补齐：福、财、平安、身体、学业、生意、婚庆各有一批
+      I("福星高照"),
+      I("吉星高照"),
+      I("心想事成"),
+      I("顺风顺水"),
+      I("事事顺心"),
+      I("平安顺遂"),
+      I("福气满满"),
+      I("好运连连"),
+      I("万事胜意"),
+      I("喜从天降"),
+      I("阖家安康"),
+      I("四季平安"),
+      I("笑口常开"),
+      I("身强体健"),
+      I("精神抖擞",[],[],[],[],[],"暖"),
+      I("龙马精神",[],[],[],[],["mid","old"],"暖"),
+      I("财源广进",["sz","jr"],[],[],[],[],"暖"),
+      I("和气生财",["sz"],[],[],[],[],"暖"),
+      I("生意兴隆",["sz"],[],[],[],[],"暖"),
+      I("客似云来",["sz"],[],[],[],[],"暖"),
+      I("日进斗金",["sz"],[],[],[],[],"网"),
+      I("松鹤延年",["sr","kf"],[],[],[],["old"],"书"),
+      I("寿比南山",["sr"],[],[],[],["old"],"书"),
+      I("福寿绵长",["sr","kf"],[],[],[],["mid","old"],"书"),
+      I("天伦之乐",["jr","sr"],[],[],[],["mid","old"],"暖"),
+      I("学业进步",["sx"],[],[],[],["kid","young"],"暖"),
+      I("独占鳌头",["sx"],[],[],[],[],"书"),
+      I("一举夺魁",["sx"],[],[],[],[],"书"),
+      I("大展宏图",["sx","sz"],[],[],[],[],"书"),
+      I("前途无量",["sx","sz"],[],[],[],[],"书"),
+      I("白头偕老",["hy"],[],[],[],[],"暖"),
+      I("永结同心",["hy"],[],[],[],[],"书"),
+      I("佳偶天成",["hy"],[],[],[],[],"书"),
+      I("珠联璧合",["hy"],[],[],[],[],"雅"),
+      I("举案齐眉",["hy"],[],[],[],["young","mid"],"雅"),
+      I("鸾凤和鸣",["hy"],[],[],[],[],"雅"),
+      I("喜结连理",["hy"],[],[],[],[],"暖"),
+      I("药到病除",["kf"],[],[],[],[],"暖"),
+      I("元气满满",["kf"],[],[],[],["kid","young"],"网"),
+      I("身心康泰",["kf"],[],[],[],[],"书"),
+      I("无病无灾",["kf","jr"],[],[],[],[],"暖"),
+      I("安康顺遂",["kf","jr"],[],[],[],[],"暖")
     ]},
     {k:"seven",name:"七字",kind:"按字数：7 字",items:[
       I("春风得意马蹄疾",["sx","sz"],[],[],[],[],"雅"),
@@ -255,7 +316,7 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       I("天生我材必有用",["sx","sz"],[],[],[],[],"雅"),
       I("长风破浪会有时",["sx","sz","kf"],[],[],[],[],"雅"),
       I("且以深情共白头",["hy"],[],["ld","kh","ls"],[],["young","mid"],"雅"),
-      I("愿有岁月可回首",["hy","sr"],[],["ld","kh"],[],[],"雅"),
+      I("回首岁月皆温柔",["hy","sr"],[],["ld","kh"],[],[],"雅"),
       I("人间有味是清欢",["sr"],[],["ld","kh"],[],[],"雅"),
       I("从此喜事进家门",["hy"]),
       I("半窗明月照新书",["sx"],[],[],[],[],"雅"),
@@ -267,34 +328,127 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       I("且喜人间好时节",["jr"],[],[],[],[],"雅"),
       I("一年最好是今朝",["jr"]),
       I("又添一岁又添福",["sr"]),
-      I("愿君长健长欢喜",["sr"],[],[],[],[],"雅"),
+      I("岁岁长健长欢喜",["sr"],[],[],[],[],"雅"),
       I("福如东海长流水",["sr"],[],[],[],["mid","old"]),
       I("花开并蒂百年长",["hy"],[],[],[],[],"雅"),
-      I("琴瑟和鸣春满堂",["hy"],[],[],[],[],"雅")
+      I("琴瑟和鸣春满堂",["hy"],[],[],[],[],"雅"),
+      // 七字：老话、对联里的吉利句子，按场景分开
+      I("福星高照满堂春",[],[],[],[],[],"雅"),
+      I("一年四季皆顺意"),
+      I("八方财宝进家门"),
+      I("好事连连喜事多"),
+      I("人逢喜事精神爽"),
+      I("家和人和万事和"),
+      I("岁岁平安年年好"),
+      I("日日顺心天天乐"),
+      I("心想事成样样顺"),
+      I("四季平安家家乐"),
+      I("五福临门年年旺"),
+      I("吉星高照事事成"),
+      I("喜气盈门日日新"),
+      I("人顺家和万事兴"),
+      I("喜满乾坤福满门",[],[],[],[],[],"雅"),
+      I("笑口常开福自来"),
+      I("财源滚滚步步高",["sz"],[],[],[],[],"暖"),
+      I("寿比南山不老松",["sr"],[],[],[],["old"],"书"),
+      I("松鹤延年福满堂",["sr"],[],[],[],["old"],"书"),
+      I("年年岁岁身长健",["sr"],[],[],[],[],"暖"),
+      I("岁岁年年皆胜意",["sr"],[],[],[],[],"暖"),
+      I("佳偶天成喜成双",["hy"],[],[],[],[],"雅"),
+      I("同心永结白头老",["hy"],[],[],[],[],"雅"),
+      I("红烛高照喜盈门",["hy"],[],[],[],[],"暖"),
+      I("举案齐眉到白头",["hy"],[],[],[],["young","mid"],"雅"),
+      I("花开并蒂连理枝",["hy"],[],[],[],[],"雅"),
+      I("一举成名天下知",["sx"],[],[],[],[],"雅"),
+      I("大鹏一日同风起",["sx"],[],[],[],[],"雅"),
+      I("扶摇直上九万里",["sx"],[],[],[],[],"雅"),
+      I("芝麻开花节节高",["sx","sz"],[],[],[],[],"暖"),
+      I("生意兴隆通四海",["sz"],[],[],[],[],"暖"),
+      I("门庭若市客常来",["sz"],[],[],[],[],"暖"),
+      I("四方来财八方顺",["sz"],[],[],[],[],"暖"),
+      I("身康体健笑常开",["kf"],[],[],[],[],"暖"),
+      I("无病无灾一身轻",["kf"],[],[],[],[],"暖"),
+      I("气色红润精神好",["kf"],[],[],[],[],"暖"),
+      I("春风拂面病全消",["kf"],[],[],[],[],"暖"),
+      I("福满乾坤喜满门",["jr"],[],[],[],[],"雅")
     ]},
     {k:"long",name:"长句",kind:"按字数：7-18 字",items:[
       I("往后的项目都不用改第八版",[],["za"],["ld","kh","ls","zb"],[],["young","mid"],"网"),
-      I("愿您和家人一年到头身体康健",["sr","kf"],[],[],PEERS,[],"书"),
+      I("您和家人一年到头，身体康健",["sr","kf"],[],[],PEERS,[],"书"),
       I("往后的功课都比你想象里简单",["sx"],[],["ld","kh"],[],["kid","young"]),
-      I("愿你被偏爱，也敢提要求",["sr"],[],["ld","kh","ls","zb"],[],[],"暖"),
+      I("往后的日子，被偏爱，也敢提要求",["sr"],[],["ld","kh","ls","zb"],[],[],"暖"),
       I("以后每年的生日我都在",["sr"],[],["ld","kh","ls","zb"],[],["kid","young"],"暖"),
       I("希望你今年体检报告没有箭头",[],["za"],["ld","kh","ls"],[],["mid","old"],"网"),
       I("您慢慢养，工作的事我们顶着",["kf"],[],["kh","ls","tx","py","lr"]),
       I("如有冒犯，请当没看见",[],["za"],["ld","kh","ls","zb"],[],[],"网"),
       I("祝你赚大钱，然后带我玩",["sz","sr"],[],["ld","kh","ls","zb","fm"],[],["kid","young"],"网"),
-      I("愿这顿喜酒我们还能喝很多次",["hy"],[],["ld","kh","ls"]),
+      I("这顿喜酒，咱们还得喝很多次",["hy"],[],["ld","kh","ls"]),
       I("这一年少熬夜，多睡几个整觉",["sr"],[],["ld","kh","ls","zb"],[],["kid","young","mid"],"暖"),
-      I("愿您带出来的人都靠得住",[],["za","sr","kf","sx"],["kh","ls"].concat(PEERS.concat(["fm","zb"])),[],["mid","old"],"书"),
+      I("您带出来的人，个个都靠得住",[],["za","sr","kf","sx"],["kh","ls"].concat(PEERS.concat(["fm","zb"])),[],["mid","old"],"书"),
       I("家里有我，您安心养",["kf"],[],["kh","ls"],[],[],"暖"),
-      I("敬颂时祺，愿诸事遂意",[],["za"],[],[],[],"书"),
-      I("愿自今往后，所求皆得",[],["za"],[],[],[],"书"),
+      I("敬颂时祺，诸事遂意",[],["za"],[],[],[],"书"),
+      I("自今往后，所求皆得",[],["za"],[],[],[],"书"),
       I("喜逢盛事，敬贺寸心",["hy","sx","sz"],[],[],[],[],"书"),
-      I("愿二位同心，白首不相离",["hy"],[],[],[],[],"书"),
-      I("华堂集瑞，愿从此安宁",["qq","hy"],[],[],[],[],"书"),
-      I("愿更上层楼，不负所学",["sx"],[],[],[],[],"书"),
-      I("愿大展经纶，众望所归",["sz"],[],[],[],[],"书"),
+      I("二位同心，白首不相离",["hy"],[],[],[],[],"书"),
+      I("华堂集瑞，从此安宁",["qq","hy"],[],[],[],[],"书"),
+      I("更上层楼，不负所学",["sx"],[],[],[],[],"书"),
+      I("大展经纶，众望所归",["sz"],[],[],[],[],"书"),
       I("这阵子别一个人扛着",["za","kf"],[],[],[],[],"暖"),
-      I("我在，随时打给我",["za","kf"],[],["ld","kh","ls"],[],[],"暖")
+      I("我在，随时打给我",["za","kf"],[],["ld","kh","ls"],[],[],"暖"),
+      // 长句：把「愿你……」拆成陈述、叮嘱、对句、家常话，别每句都一个腔调
+      I("往后都是好日子"),
+      I("好事一件接着一件"),
+      I("该顺的都顺了，该来的都在路上"),
+      I("钱够花，觉够睡，人都在"),
+      I("把日子过成自己想要的样子"),
+      I("心里有盼头，手里有奔头"),
+      I("家人闲坐，灯火可亲"),
+      I("这一年，过得挺好"),
+      I("吃好睡好，比什么都强"),
+      I("身体健康，万事顺意"),
+      I("不用太拼，也别太累"),
+      I("平安就是最大的福气"),
+      I("想做的事做成，想见的人见到"),
+      I("把平凡的日子过得热气腾腾"),
+      I("天黑有灯，下雨有伞"),
+      I("路上有风景，家里有热饭"),
+      I("兜里有钱，心里不慌"),
+      I("该吃吃，该喝喝，遇事别往心里搁",[],[],[],[],[],"网"),
+      I("一年更比一年好"),
+      I("日子红火，心里敞亮"),
+      I("抬头见喜，低头拾福"),
+      I("今年也请继续好好吃饭",["sr"]),
+      I("生日蛋糕记得留一块给自己",["sr"]),
+      I("又长一岁，麻烦事都绕道走",["sr"]),
+      I("这一岁，想做的事都做成",["sr"]),
+      I("今天不用许愿，想要的都会来",["sr"],[],[],[],[],"网"),
+      I("以后每年这一天，都有人记得",["sr"]),
+      I("年纪是数字，开心是正事",["sr"],[],[],[],[],"暖"),
+      I("吹完蜡烛，好事就开始了",["sr"]),
+      I("从今天起，日子往甜里过",["sr"]),
+      I("从今往后，一屋两人，三餐四季",["hy"],[],[],[],[],"暖"),
+      I("往后柴米油盐，也别忘了今日的心动",["hy"],[],[],[],[],"暖"),
+      I("两个人，一条心，日子差不了",["hy"],[],[],[],[],"暖"),
+      I("厨房有烟火，客厅有笑声",["hy"],[],[],[],[],"暖"),
+      I("以后吵架，记得先想起今天",["hy"],[],[],[],[],"暖"),
+      I("把两个人的日子过成诗",["hy"],[],[],[],[],"雅"),
+      I("先把身体养好，别的都不急",["kf"],[],[],[],[],"暖"),
+      I("病好了，咱们接着聚",["kf"],[],[],[],[],"暖"),
+      I("好好休息，工作的事有人管",["kf"],[],[],[],[],"暖"),
+      I("按时吃饭，按时睡觉，比什么补品都强",["kf"],[],[],[],[],"暖"),
+      I("等你好利索了，我做东",["kf"],[],[],[],[],"暖"),
+      I("别急着逞强，养透了再回来",["kf"],[],[],[],[],"暖"),
+      I("考完就别想了，往前看",["sx"],[],[],[],[],"暖"),
+      I("这一步迈过去，前面就是大路",["sx"],[],[],[],[],"暖"),
+      I("书没白读，苦没白吃",["sx"],[],[],[],[],"暖"),
+      I("去了新学校，也别忘了老朋友",["sx"],[],[],[],[],"暖"),
+      I("以后的路，越走越宽",["sx"]),
+      I("新官上任，先稳住，再发光",["sz"],[],[],[],[],"网"),
+      I("生意慢慢做，口碑最值钱",["sz"],[],[],[],[],"暖"),
+      I("开业头一年，稳字当头",["sz"],[],[],[],[],"暖"),
+      I("忙归忙，别忘了吃饭",["sz"],[],[],[],[],"暖"),
+      I("这摊子支起来了，往后就是熬出头",["sz"],[],[],[],[],"暖"),
+      I("多招人，多分钱，多睡觉",["sz"],[],[],[],[],"网")
     ]},
     {k:"emo",name:"emoji",kind:"代际符号",items:[
       I(""),I("🙏"),
@@ -344,7 +498,10 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("yd","four","岁序更新","书");
   FI("yd","four","一元复始","书");
   FI("yd","seven","从今万象皆新意","雅");
-  FI("yd","long","愿今年比去年更顺一点","暖");
+  FI("yd","long","今年比去年，更顺一点","暖");
+  FI("yd","four","新元肇启","书");
+  FI("yd","seven","万象更新又一年","雅");
+  FI("yd","long","日历翻第一页，日子翻新篇","暖");
   FI("yd","emo","🎆✨");
   // 腊八
   FI("lb","open","腊八吉庆","书");
@@ -352,12 +509,18 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("lb","four","五谷丰登");
   FI("lb","seven","一碗粥里有丰年","雅");
   FI("lb","long","喝完这碗粥，就开始过年了","暖");
+  FI("lb","four","粥香满院","暖");
+  FI("lb","seven","腊八粥香年味近","暖");
+  FI("lb","long","粥熬稠一点，日子过暖一点","暖");
   FI("lb","emo","🥣🌾");
   // 小年
   FI("xg","open","小年纳福","书");
   FI("xg","four","扫尘迎年");
   FI("xg","seven","窗花贴正又一年");
   FI("xg","long","扫完屋子，就等着过年了","暖");
+  FI("xg","four","糖瓜送灶","暖");
+  FI("xg","seven","糖瓜祭灶年来到","暖");
+  FI("xg","long","糖瓜粘嘴，好话多说","暖");
   FI("xg","emo","🏮🧧");
   // 春节（含除夕）
   FI("cj","open","春节快乐");
@@ -369,8 +532,14 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("cj","seven","爆竹声中一岁除","雅");
   FI("cj","seven","春风送暖入屠苏","雅");
   FI("cj","seven","总把新桃换旧符","雅");
-  FI("cj","long","愿新年胜旧年，来年胜过往","书");
+  FI("cj","long","新年胜旧年，来年胜过往","书");
   FI("cj","long","今年也把家里收拾得亮堂","暖");
+  FI("cj","four","福到家门","暖");
+  FI("cj","seven","千门万户曈曈日","雅");
+  FI("cj","seven","门迎百福福星照","雅");
+  FI("cj","long","年夜饭热着，家里人齐着","暖");
+  FI("cj","long","红包收好，福气收好","暖");
+  FI("cj","long","新年新气象，旧账一笔勾销","网");
   FI("cj","emo","🧨🧧");
   FI("cj","emo","🏮🎊");
   // 元宵
@@ -379,6 +548,9 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("yx","four","灯火良宵","雅");
   FI("yx","seven","东风夜放花千树","雅");
   FI("yx","long","吃完这碗汤圆，年就算过完了","暖");
+  FI("yx","four","月上柳梢","雅");
+  FI("yx","seven","火树银花不夜天","雅");
+  FI("yx","long","灯亮着，人团圆着","暖");
   FI("yx","emo","🏮✨");
   // 情人节
   FI("qr","open","情人节快乐");
@@ -388,7 +560,10 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("qr","seven","愿我如星君如月","雅");
   FI("qr","seven","只羡鸳鸯不羡仙","雅","ld kh ls");
   FI("qr","long","今年的人，还是你","暖","ld kh ls zb fm");
-  FI("qr","long","愿你们长长久久","暖");
+  FI("qr","long","你们俩，长长久久","暖");
+  FI("qr","seven","两心相悦胜千金","暖");
+  FI("qr","long","今天的花，配今天的人","暖","ld kh ls zb fm");
+  FI("qr","long","喜欢就大声说，别留到明年","暖","ld kh ls zb fm");
   FI("qr","emo","🌹❤️");
   // 清明
   FI("qm","open","清明安康");
@@ -399,18 +574,26 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("qm","seven","一年最是好春光","雅");
   FI("qm","seven","且将新火试新茶","雅");
   FI("qm","long","去看望想念的人，也好好吃饭","暖");
+  FI("qm","four","天清气明","雅");
+  FI("qm","seven","细雨纷纷寄相思","雅");
+  FI("qm","long","想念的人放心里，眼前人好好珍惜","暖");
+  FI("qm","long","踏青去吧，春光不等人","暖");
   FI("qm","emo","🌿🙏");
   // 端午
   FI("dw","open","端午安康");
   FI("dw","open","端午临中夏","雅");
-  FI("dw","open","愿夏日清凉无恙","书");
+  FI("dw","open","夏日清凉，长夏无恙","书");
   FI("dw","open","粽是平安","网");
   FI("dw","four","四时康健","书");
   FI("dw","four","端阳纳吉");
   FI("dw","four","百病不侵","暖");
   FI("dw","seven","轻汗微微透碧纨","雅");
   FI("dw","seven","彩线轻缠红玉臂","雅");
-  FI("dw","long","愿一年到头，无病也无灾","暖");
+  FI("dw","long","一年到头，无病也无灾","暖");
+  FI("dw","four","艾叶飘香","暖");
+  FI("dw","seven","龙舟竞发千帆舞","雅");
+  FI("dw","long","粽叶包住福气，龙舟划走晦气","暖");
+  FI("dw","long","艾草挂门前，病气不进门","暖");
   FI("dw","emo","🐉🌿");
   // 七夕
   FI("qx","open","七夕快乐");
@@ -422,7 +605,11 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("qx","seven","金风玉露一相逢","雅");
   FI("qx","seven","天阶夜色凉如水","雅");
   FI("qx","seven","两情若是久长时","雅","ld kh ls");
-  FI("qx","long","愿你们往后，胜却人间无数","雅","ld kh ls");
+  FI("qx","long","往后的日子，胜却人间无数","雅","ld kh ls");
+  FI("qx","four","鹊桥相会","雅");
+  FI("qx","seven","鹊桥今夜渡双星","雅");
+  FI("qx","long","今晚的星星，替你们作证","暖");
+  FI("qx","long","一年一会，也值得等","暖");
   FI("qx","emo","💫🌙","net");
   // 中秋
   FI("zh","open","中秋快乐");
@@ -433,7 +620,12 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("zh","seven","暮云收尽溢清寒","雅");
   FI("zh","seven","银汉无声转玉盘","雅");
   FI("zh","long","但愿人长久，千里共婵娟","雅");
-  FI("zh","long","愿今年中秋，家里人都齐","暖");
+  FI("zh","long","今年中秋，家里人都齐","暖");
+  FI("zh","four","月圆人安","雅");
+  FI("zh","seven","月到中秋分外明","雅");
+  FI("zh","seven","桂子飘香月正圆","雅");
+  FI("zh","long","月饼切八块，一家人整整齐齐","暖");
+  FI("zh","long","月亮圆了，人也该聚了","暖");
   FI("zh","emo","🥮🌕");
   // 重阳
   FI("cy","open","重阳安康");
@@ -443,19 +635,26 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("cy","four","登高望远");
   FI("cy","four","菊有佳色","雅");
   FI("cy","seven","每逢佳节倍思亲","雅");
-  FI("cy","long","愿您登高望远，身体康健","书");
-  FI("cy","long","愿家里两位老人一年到头都好","暖","","old");
+  FI("cy","long","登高望远，身体康健","书");
+  FI("cy","long","家里两位老人，一年到头都好","暖","","old");
+  FI("cy","four","秋高气爽","暖");
+  FI("cy","seven","菊酒一杯敬重阳","雅");
+  FI("cy","long","登高一步，把晦气留在山下","暖");
+  FI("cy","long","菊花开得正好，您也正好","暖");
   FI("cy","emo","🌼🍂");
   // 母亲节
   FI("mq","open","妈，节日快乐","暖","ld kh ls tx py lr zb");
   FI("mq","open","替我向阿姨问好","暖","fm");
-  FI("mq","open","愿令堂安好","书","fm");
+  FI("mq","open","令堂安好","书","fm");
   FI("mq","four","眉眼如初","雅");
   FI("mq","four","容颜常在");
   FI("mq","seven","岁月从不败美人","雅");
   FI("mq","seven","人间五月沐春晖","雅");
   FI("mq","long","往后的日子，换我来操心","暖","ld kh ls tx py lr zb");
   FI("mq","long","也替我祝阿姨一切都好","暖","fm");
+  FI("mq","seven","寸草春晖报不完","雅");
+  FI("mq","long","妈，今天您歇着，饭我来做","暖","ld kh ls tx py lr zb");
+  FI("mq","long","您养我小，我养您老","暖","ld kh ls tx py lr zb");
   FI("mq","emo","💐🌷");
   // 父亲节
   FI("fq","open","爸，节日快乐","暖","ld kh ls zb tx py lr");
@@ -463,9 +662,12 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("fq","open","祝令尊身体康健","书","fm");
   FI("fq","four","父爱无声","暖");
   FI("fq","four","身体硬朗","暖");
-  FI("fq","seven","愿我爸慢一点老","暖","ld kh ls zb tx py lr");
+  FI("fq","seven","我爸老得慢一点","暖","ld kh ls zb tx py lr");
   FI("fq","long","他不说，但一直替我兜着","暖","ld kh ls zb tx py lr");
   FI("fq","long","往后换我替他撑着","暖","ld kh ls zb tx py lr");
+  FI("fq","seven","半生辛苦不言中","暖");
+  FI("fq","long","爸，少抽点烟，多陪我几年","暖","ld kh ls zb tx py lr");
+  FI("fq","long","您那点倔，我早就学会了","暖","ld kh ls zb tx py lr");
   FI("fq","emo","💪🍺","net");
   // 教师节
   FI("js","open","老师，谢谢您","暖","ld kh zb fm tx py lr");
@@ -479,6 +681,9 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("js","seven","何用堂前更种花","雅");
   FI("js","long","您改过的每一本作业，我都记得","暖","ld kh tx py lr");
   FI("js","long","您指过的路，我一直记着","暖");
+  FI("js","seven","一支粉笔写春秋","雅");
+  FI("js","long","您教的那几页书，我还在用","暖");
+  FI("js","long","学生年年回来看您，您要慢慢老","暖");
   FI("js","emo","📚🌻");
   // 儿童节
   FI("et","open","六一快乐");
@@ -486,8 +691,12 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("et","four","童心未泯");
   FI("et","four","万事无忧");
   FI("et","seven","儿童急走追黄蝶","雅");
-  FI("et","long","愿你心里一直住着个小孩","网","ld kh ls");
+  FI("et","long","心里一直住着个小孩","网","ld kh ls");
   FI("et","long","祝家里的小朋友，一年都顺","暖");
+  FI("et","four","天真烂漫","暖");
+  FI("et","seven","小朋友开心长大","网");
+  FI("et","long","大朋友也要过节，糖照吃","暖");
+  FI("et","long","长大的事，明天再说","暖");
   FI("et","emo","🧸🎈");
   // 国庆
   FI("gq","open","国庆快乐");
@@ -497,6 +706,10 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("gq","four","山河无恙","书");
   FI("gq","seven","山河无恙人团圆","雅");
   FI("gq","long","假期好好休息，不提工作","网","ld kh");
+  FI("gq","four","国泰民安","书");
+  FI("gq","seven","九州同庆万家欢","雅");
+  FI("gq","long","人山人海，也是人间烟火","暖");
+  FI("gq","long","假期不长，快乐管够","网");
   FI("gq","emo","🎉🎊");
   // 感恩节
   FI("sg","open","今天想谢谢您");
@@ -506,17 +719,24 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("sg","four","有幸相识","暖");
   FI("sg","four","承蒙关照","书");
   FI("sg","seven","有恩有义有知己");
-  FI("sg","long","愿帮助过你的人，也被人帮","暖");
+  FI("sg","long","帮过你的人，也该被人帮","暖");
+  FI("sg","four","知恩于心","暖");
+  FI("sg","seven","一饭之恩记到今","雅");
+  FI("sg","long","帮过我的人，一个都没忘","暖");
+  FI("sg","long","谢谢两个字，今天说出口","暖");
   FI("sg","emo","🧡🙏");
   // 圣诞
   FI("sd","open","圣诞快乐","暖");
-  FI("sd","open","愿圣诞温暖","暖");
+  FI("sd","open","圣诞温暖","暖");
   FI("sd","open","平安夜好","书");
   FI("sd","four","炉火正暖","雅");
   FI("sd","four","圣诞平安");
-  FI("sd","seven","平安夜愿你平安");
-  FI("sd","long","愿今晚的雪，都落在你家窗外","雅");
+  FI("sd","seven","平安夜，平安就好");
+  FI("sd","long","今晚的雪，都落在你家窗外","雅");
   FI("sd","long","Merry Christmas，明年再见","网","ld kh ls");
+  FI("sd","seven","平安夜里报平安","暖");
+  FI("sd","long","雪落下来，愿望就快到了","雅");
+  FI("sd","long","把今年的疲惫，留在平安夜","暖");
   FI("sd","emo","🎄🎅","net");
   FI("sd","emo","🎁✨","net");
 
@@ -530,8 +750,12 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   FI("xn","four","年年有余");
   FI("xn","four","出入平安");
   FI("xn","seven","竹报平安春满院","雅");
-  FI("xn","seven","愿得年年好风光","雅");
+  FI("xn","seven","年年都有好风光","雅");
   FI("xn","long","一年到头，平安顺遂","书");
+  FI("xn","four","春满人间","暖");
+  FI("xn","seven","春到人间草木知","雅");
+  FI("xn","long","年味还没散，日子先热起来","暖");
+  FI("xn","long","新的一年，先把身体顾好","暖");
   FI("xn","emo","🎊🧧");
 
   WHEELS.forEach(function(W){W.items=W.items.concat(FXROWS[W.k]);});
@@ -672,32 +896,17 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       if(val==="jr")festStat(S.fest);
       else stat("这不是过节，节日那行先收起来——轮子只按「"+name(OCC,val)+"」说话。");
     }
-    else if(n)stat("发送人一换，"+n+" 个词槽跟着收了词——这些轮就是给这个人准备的。");
+    else if(key==="rel") stat(S.rel
+      ?"发送人一换，不合的词都收走了——这些轮就是给这个人准备的。"
+      :"不指定发送人，轮子又摊开了，什么词都在。");
   }
   function fnote(code){
     for(var i=0;i<FEST.length;i++){if(FEST[i][0]===code)return FEST[i][2];}
     return "";
   }
-  // 这个节在当前发送人那边还能用上几个节令词
-  function fxLive(code,rel){
-    var n=0;
-    WHEELS.forEach(function(W,i){
-      pool(i,{occ:"jr",rel:rel==null?S.rel:rel,age:S.age,sex:S.sex,fest:code}).forEach(function(it){
-        if(fxHit(it,code))n++;
-      });
-    });
-    return n;
-  }
-  function fxCount(code){
-    var n=0;
-    WHEELS.forEach(function(W){W.items.forEach(function(it){if(fxHit(it,code))n++;});});
-    return n;
-  }
+  // 这个节的一句话气质；不再报「塞了多少条」，选完只告诉你这一节怎么说话
   function festStat(code){
-    var all=fxCount(code),live=fxLive(code);
-    stat(name(FEST,code)+"往这套轮里塞了 "+all+" 个节令词"+
-      (live<all?"，发送人「"+name(REL,S.rel)+"」又替你收走 "+(all-live)+" 个":"，第一个就能直接用")+
-      "——"+fnote(code)+"。");
+    stat(name(FEST,code)+"："+fnote(code)+"。");
   }
 
   // ===== DOM =====
@@ -709,7 +918,7 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       pickEl=ROOT.querySelector("#jxh-pick"),
       sentEl=ROOT.querySelector("#jxh-sent"),beltEl=ROOT.querySelector("#jxh-belt"),
       statEl=ROOT.querySelector("#jxh-stat"),undoBtn=ROOT.querySelector("#jxh-undo"),
-      copyBtn=ROOT.querySelector("#jxh-copy"),howEl=ROOT.querySelector("#jxh-how");
+      copyBtn=ROOT.querySelector("#jxh-copy");
 
   function tabs(){
     occEl.innerHTML=OCC.map(function(x){
@@ -723,10 +932,8 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     if(S.occ==="jr"){if(festRow.hasAttribute("hidden"))festRow.removeAttribute("hidden");}
     else if(!festRow.hasAttribute("hidden"))festRow.setAttribute("hidden","");
     festEl.innerHTML=FEST.map(function(x){
-      var n=x[0]?fxCount(x[0]):0;
       return '<button type="button" class="jxh-ch'+(x[0]===S.fest?" is-on":"")+'" data-f="'+x[0]+
-        '" title="'+x[1]+(n?"："+x[2]+"（"+n+" 个节令词）":(x[0]?"："+x[2]:"，也就是平时的样子"))+'">'+
-        x[1]+(n?"<b class=\"jxh-n\">"+n+"</b>":"")+'</button>';
+        '" title="'+x[1]+"："+x[2]+'">'+x[1]+"</button>";
     }).join("");
     festNoteEl.textContent=S.fest?fnote(S.fest):"选一个节，轮子换一套";
   }
@@ -757,14 +964,11 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   function renderBelt(){
     beltEl.innerHTML="";built=[];
     slots.forEach(function(sl,k){
-      // 分母用「同一场合同一节日、不指定发送人」的格数，才看得出这个人筛掉了多少
-      var p=poolOf(sl),all=pool(sl.wi,{occ:S.occ,rel:"",age:S.age,sex:S.sex,fest:S.fest}).length,W=WHEELS[sl.wi];
-      var fxc=0;p.forEach(function(it){if(it.f)fxc++;});
-      var cnt=!p.length?"池空":(S.rel&&p.length<all?p.length+"/"+all+" 格":p.length+" 格");
+      var p=poolOf(sl),W=WHEELS[sl.wi];
       var d=document.createElement("div");
       d.className="jxh-w"+(k===sel?" is-sel":"");
-      d.innerHTML='<div class="jxh-wh"><b title="'+W.kind+'">'+W.name+'</b><span class="jxh-sub">'+cnt+
-        (fxc?' <b class="jxh-n" title="这个节往里塞的节令词">+'+fxc+' 节</b>':'')+'</span>'+
+      d.innerHTML='<div class="jxh-wh"><button type="button" class="jxh-mv" data-mv="'+k+
+        '" title="按住左右拖，调整这一轮的位置；键盘 ← → 也行" aria-label="拖动调整这一轮的顺序">⠿</button><b title="'+W.kind+'">'+W.name+'</b>'+
         '<button type="button" class="jxh-x" data-k="'+k+
         '" aria-label="删掉这个滚轮" title="删掉">×</button></div>'+
         '<div class="jxh-win" tabindex="0" role="listbox" aria-label="'+W.name+' 滚轮"><div class="jxh-list"></div></div>'+
@@ -822,6 +1026,55 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
       else if(ev.key==="ArrowDown"){move(b.k,1);ev.preventDefault();}
       else if(ev.key==="Backspace"||ev.key==="Delete"){drop(b.k);ev.preventDefault();}
     });
+    bindMove(b);
+  }
+  // 轮头的小把手：左右拖，或者聚焦后按 ← →，把这一轮挪到别的轮前面/后面
+  function shift(k,dir){
+    var to=k+dir;
+    if(to<0||to>=slots.length)return;
+    var moved=slots.splice(k,1)[0];
+    slots.splice(to,0,moved);
+    if(sel===k)sel=to;
+    else if(k<sel&&sel<=to)sel--;
+    else if(to<=sel&&sel<k)sel++;
+    commit();render();
+  }
+  function bindMove(b){
+    var mv=b.box.querySelector(".jxh-mv");if(!mv)return;
+    var drag=null;
+    mv.addEventListener("pointerdown",function(ev){
+      drag={x:ev.clientX||0,dx:0};
+      mv.classList.add("is-drag");b.box.classList.add("is-moving");
+      try{if(mv.setPointerCapture)mv.setPointerCapture(ev.pointerId);}catch(e){}
+      if(ev.preventDefault)ev.preventDefault();
+    });
+    mv.addEventListener("pointermove",function(ev){
+      if(!drag)return;
+      drag.dx=(ev.clientX||drag.x)-drag.x;
+      b.box.style.transform="translateX("+drag.dx+"px)";
+    });
+    function end(ev){
+      if(!drag)return;
+      var dx=ev&&ev.clientX!=null?ev.clientX-drag.x:drag.dx;
+      drag=null;
+      mv.classList.remove("is-drag");
+      b.box.classList.remove("is-moving");
+      b.box.style.transform="";
+      var w=(b.box.offsetWidth||116)+8;
+      var steps=Math.round(dx/w);
+      if(steps)shift(b.k,steps);
+    }
+    mv.addEventListener("pointerup",end);
+    mv.addEventListener("pointercancel",function(){
+      if(!drag)return;drag=null;
+      mv.classList.remove("is-drag");b.box.classList.remove("is-moving");b.box.style.transform="";
+    });
+    mv.addEventListener("keydown",function(ev){
+      if(ev.key==="ArrowLeft")shift(b.k,-1);
+      else if(ev.key==="ArrowRight")shift(b.k,1);
+      else return;
+      ev.preventDefault();
+    });
   }
   function pick(k){
     if(sel===k)return;
@@ -841,10 +1094,9 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   function picker(){
     if(!picking)return;
     pickEl.innerHTML='<span class="jxh-lab">加哪个轮</span>'+WHEELS.map(function(W,i){
-      var cnt=0;slots.forEach(function(s){if(s.wi===i)cnt++;});
       var c=pool(i,S).length;
-      return '<button type="button" class="jxh-ch" data-w="'+i+'" title="'+W.kind+"，现在能摇出 "+c+" 格"+
-        (cnt?"；句子里已经有 "+cnt+" 个":"")+'">'+W.name+(cnt?"×"+cnt:"")+(c?"":"（这个参数下没词）")+'</button>';
+      return '<button type="button" class="jxh-ch" data-w="'+i+'" title="'+W.kind+'">'+W.name+
+        (c?"":"（这个参数下没词）")+'</button>';
     }).join("")+'<button type="button" class="jxh-lnk" id="jxh-pick-x">先不加</button>';
   }
   function togglePick(){
@@ -927,40 +1179,8 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     copyBtn.textContent="已复制 ✓";
     setTimeout(function(){copyBtn.textContent="复制这句";},1200);
   }
-  function how(){
-    var orows=OCC.map(function(x){
-      var n=0;
-      WHEELS.forEach(function(W,i){
-        n+=pool(i,{occ:x[0],rel:S.rel,age:S.age,sex:S.sex,fest:x[0]==="jr"?S.fest:""}).length;
-      });
-      return "<tr><td class='k'>"+x[1]+"</td><td>"+n+" 格</td><td>"+
-        (x[0]==="jr"?"挑完场合再挑节，节令词排在每轮最前":"跟节无关，节日那行当场收起")+"</td></tr>";
-    }).join("");
-    var rows=REL.map(function(x){
-      var n=0;
-      WHEELS.forEach(function(W,i){
-        var T={occ:S.occ,rel:x[0],age:S.age,sex:S.sex,fest:S.fest};
-        n+=pool(i,T).length;
-      });
-      var rule=!x[0]?"全部词都在，自己挑着发":
-        has(FORMAL,x[0])?"屏蔽网络语域、长辈符号，以及写死「不发给这条关系」的词":
-        has(FAMREL,x[0])?"屏蔽 🥳✨ 这类晚辈符号":
-        "只挡写死「不发给这条关系」的词，玩笑话留着";
-      return "<tr><td class='k'>"+x[1]+"</td><td>"+n+" 格</td><td>"+rule+"</td></tr>";
-    }).join("");
-    var frows=FEST.map(function(x){
-      return "<tr><td class='k'>"+x[1]+"</td><td>"+fxLive(x[0])+"/"+fxCount(x[0])+" 格</td><td>"+x[2]+"</td></tr>";
-    }).join("");
-    howEl.innerHTML='<div class="jxh-cap">场合 → 节日只挂在「过节」这一档下面</div><table><tbody>'+
-      orows+"</tbody></table>"+
-      '<div class="jxh-cap">节日 → 塞进多少节令词（左边是当前发送人还能用上的）</div><table><tbody>'+frows+"</tbody></table>"+
-      '<div class="jxh-cap">发送人 → 这套轮还剩多少格</div><table><tbody>'+rows+"</tbody></table>"+
-      '<div class="jxh-sub" style="margin-top:8px">按当前场合「'+name(OCC,S.occ)+
-      "」和发送人「"+name(REL,S.rel)+"」统计。不想要哪个节，照第二张表删掉它那段语料就行；"+
-      "标 \"xn\" 的那批是年节通用（元旦到元宵共用），删的时候别只删一个节。</div>";
-  }
   function render(){
-    renderSent();renderBelt();picker();how();
+    renderSent();renderBelt();picker();
     undoBtn.disabled=hi<=0;
     statLine();
   }
@@ -1017,7 +1237,6 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
 })();
 </script>
   </main>
-  <div class="foot"><span>纯静态单文件</span><span>不联网</span><span>不保存任何输入</span></div>
 </div>
 </body>
 </html>
