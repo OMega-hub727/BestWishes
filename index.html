@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吉祥话滚轮生成器</title>
+<meta name="description" content="选场合、挑节日、定发送人，摇出一句不出错的吉祥话。滚轮可以叠、可以删，双击改字，一键复制。">
+<meta name="theme-color" content="#b3342f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧧</text></svg>">
+<style>
+:root{
+  --font-sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  --seed-fg:#2a2320;
+  --seed-muted:#8a7d70;
+  --seed-primary:#b3342f;
+  --card-bg:#fffdf8;
+  --inset-bg:#fbf6ec;
+  --fill-1:#f4ece0;
+  --fill-2:#f6e4d8;
+  --border-standard:#e2d5c4;
+  --border-subtle:#efe6d9;
+  --viz-series-1:#b3342f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
+  background-image:radial-gradient(1200px 400px at 50% -160px,#fff7e8 0%,rgba(255,247,232,0) 70%)}
+.wrap{max-width:780px;margin:0 auto;padding:40px 20px 56px}
+.head h1{font-size:22px;margin:0 0 6px;letter-spacing:.02em}
+.head p{margin:0 0 18px;color:var(--seed-muted);font-size:13px;line-height:1.7}
+.panel{background:var(--card-bg);border:1px solid var(--border-standard);border-radius:14px;
+  padding:18px;box-shadow:0 12px 32px rgba(96,62,28,.07)}
+.foot{margin-top:16px;font-size:12px;color:var(--seed-muted);display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:520px){.wrap{padding:24px 12px 40px}.panel{padding:14px;border-radius:12px}}
+<style>
+  #jxh{font-family:var(--font-sans);font-size:13px;color:var(--seed-fg);font-weight:400}
+  #jxh b{font-weight:500}
+  #jxh button{font-family:inherit;font-size:13px;color:var(--seed-fg)}
+  #jxh .jxh-sub{font-size:12px;color:var(--seed-muted)}
+  /* 场合：任务入口，横排 */
+  #jxh .jxh-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  #jxh .jxh-tab{appearance:none;background:var(--fill-1);border:1px solid var(--border-standard);
+    border-radius:999px;padding:6px 12px;min-height:32px;cursor:pointer;font-weight:400}
+  #jxh .jxh-tab.is-on{background:var(--seed-primary);border-color:var(--seed-primary);color:var(--card-bg);font-weight:500}
+  #jxh .jxh-send{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+  /* 节日：比场合短一档的 chip，两行会自动折 */
+  #jxh .jxh-fest{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px}
+  #jxh .jxh-fest .jxh-ch{padding:4px 7px;font-size:12px}
+  #jxh .jxh-n{font-size:10px;font-weight:400;color:var(--seed-muted);margin-left:2px}
+  #jxh .jxh-ch.is-on .jxh-n{color:inherit;opacity:.75}
+  #jxh .jxh-lab{font-size:12px;color:var(--seed-muted);margin-right:2px}
+  #jxh .jxh-ch{appearance:none;background:transparent;border:1px solid var(--border-standard);border-radius:6px;
+    padding:5px 9px;min-height:32px;cursor:pointer;font-weight:400}
+  #jxh .jxh-ch.is-on{border-color:var(--seed-primary);background:var(--fill-2);font-weight:500}
+  #jxh .jxh-lnk{appearance:none;background:none;border:0;padding:6px 4px;min-height:32px;cursor:pointer;
+    color:var(--seed-muted);text-decoration:underline;font-size:12px}
+  #jxh .jxh-extra{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0;padding:10px;
+    border:1px solid var(--border-subtle);border-radius:8px;background:var(--inset-bg)}
+  #jxh .jxh-field{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--seed-muted)}
+  #jxh select{font-family:inherit;font-size:13px;color:var(--seed-fg);background:var(--card-bg);
+    border:1px solid var(--border-standard);border-radius:6px;padding:4px 6px;min-height:30px}
+  /* 句子行：看起来就是一条文本框 */
+  #jxh .jxh-sent{margin-top:12px;padding:12px 12px 11px;border:1px solid var(--border-standard);border-radius:8px;
+    background:var(--card-bg);line-height:32px;min-height:56px;word-break:break-all}
+  #jxh .jxh-cp{display:inline-block;padding:0 6px;margin:1px 0;border-radius:5px;cursor:pointer;
+    border:1px solid transparent;line-height:30px;vertical-align:middle}
+  #jxh .jxh-cp:hover{background:var(--fill-1)}
+  #jxh .jxh-cp.is-sel{background:var(--fill-2);border-color:var(--seed-primary);font-weight:500}
+  #jxh .jxh-cp.is-ed{border-bottom:1px dashed var(--seed-muted);border-radius:5px 5px 0 0}
+  #jxh .jxh-cp.is-nil{color:var(--seed-muted)}
+  #jxh .jxh-sep{color:var(--seed-muted)}
+  #jxh .jxh-add{display:inline-block;min-width:30px;text-align:center;padding:0 8px;margin-left:2px;line-height:30px;
+    border:1px dashed var(--border-standard);border-radius:5px;background:none;cursor:pointer;color:var(--seed-muted)}
+  #jxh .jxh-add:hover{color:var(--seed-fg);border-color:var(--seed-primary)}
+  #jxh .jxh-in{font-family:inherit;font-size:13px;color:var(--seed-fg);background:var(--inset-bg);
+    border:1px solid var(--seed-primary);border-radius:5px;padding:2px 6px;min-height:30px;max-width:280px}
+  #jxh [hidden]{display:none!important}
+  /* ＋ 展开的轮型选择：同类可以重复加，各摇各的 */
+  #jxh .jxh-pick{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;padding:8px 10px;
+    border:1px dashed var(--border-standard);border-radius:8px;background:var(--inset-bg)}
+  #jxh .jxh-pick .jxh-ch{padding:4px 9px;font-size:12px}
+  #jxh .jxh-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 2px}
+  #jxh .jxh-btn{appearance:none;border:1px solid var(--seed-primary);background:var(--seed-primary);color:var(--card-bg);
+    font-weight:500;padding:6px 13px;min-height:32px;border-radius:6px;cursor:pointer}
+  #jxh .jxh-btn.is-ghost{background:transparent;color:var(--seed-fg);border-color:var(--border-standard);font-weight:400}
+  #jxh .jxh-btn.is-ghost:hover:not(:disabled){background:var(--fill-1)}
+  #jxh .jxh-btn:disabled{opacity:.45;cursor:default}
+  /* 滚轮带：一个轮对一个词槽 */
+  #jxh .jxh-belt{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;align-items:flex-start}
+  #jxh .jxh-w{width:120px;flex:0 0 auto;position:relative}
+  #jxh .jxh-w::before{content:"";position:absolute;top:-8px;left:50%;margin-left:-4px;width:0;height:0;
+    border:4px solid transparent;border-bottom-color:var(--seed-primary);opacity:0}
+  #jxh .jxh-w.is-sel::before{opacity:1}
+  #jxh .jxh-wh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--seed-muted)}
+  #jxh .jxh-x{appearance:none;background:none;border:0;cursor:pointer;color:var(--seed-muted);
+    font-size:14px;line-height:1;padding:2px 4px;min-height:16px}
+  #jxh .jxh-x:hover{color:var(--viz-series-1)}
+  #jxh .jxh-win{height:96px;overflow:hidden;border:1px solid var(--border-standard);border-radius:6px;
+    background:var(--inset-bg);position:relative;touch-action:none;cursor:grab;margin:4px 0;outline:none}
+  #jxh .jxh-win:focus-visible{border-color:var(--seed-primary)}
+  #jxh .jxh-w.is-sel .jxh-win{border-color:var(--seed-primary)}
+  #jxh .jxh-win.is-drag{cursor:grabbing}
+  #jxh .jxh-list{will-change:transform}
+  @media (prefers-reduced-motion: no-preference){#jxh .jxh-list{transition:transform .16s ease-out}}
+  #jxh .jxh-row{height:32px;line-height:32px;padding:0 6px;text-align:center;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;font-size:13px}
+  #jxh .jxh-row.is-on{font-weight:500;background:var(--fill-2);border-radius:4px}
+  #jxh .jxh-row.is-dim{color:var(--seed-muted)}
+  #jxh .jxh-nav{display:flex;gap:4px}
+  #jxh .jxh-nav button{flex:1;min-height:30px;border:1px solid var(--border-standard);background:var(--fill-1);
+    border-radius:6px;cursor:pointer;font-size:12px;font-weight:400}
+  #jxh .jxh-nav button:hover{background:var(--fill-2)}
+  #jxh .jxh-empty{font-size:12px;color:var(--seed-muted);padding:10px 2px}
+  #jxh details{margin-top:12px}
+  #jxh summary{cursor:pointer;font-size:12px;color:var(--seed-muted);min-height:32px;display:flex;align-items:center}
+  #jxh table{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+  #jxh td{padding:4px 6px;border-bottom:1px solid var(--border-subtle);vertical-align:top;color:var(--seed-muted)}
+  #jxh td.k{color:var(--seed-fg);white-space:nowrap}
+  #jxh .jxh-cap{font-size:12px;font-weight:500;color:var(--seed-fg);margin-top:10px}
+</style>
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <h1>吉祥话滚轮生成器</h1>
+    <p>选场合、挑节日、定发给谁，每个轮子摇一个词，拼成一句不出错的祝福。滚轮能重复叠，句子能双击改，复制了就能发。</p>
+  </header>
+  <main class="panel">
+<div id="jxh">
+  <div class="jxh-tabs" id="jxh-occ" role="group" aria-label="场合"></div>
+
+  <div class="jxh-fest" id="jxh-fest-row" hidden>
+    <span class="jxh-lab">哪个节</span>
+    <span id="jxh-fest" role="group" aria-label="节日"></span>
+    <span class="jxh-sub" id="jxh-fest-note"></span>
+  </div>
+
+  <div class="jxh-send">
+    <span class="jxh-lab">发送人</span>
+    <span id="jxh-rel" role="group" aria-label="发送人"></span>
+    <button type="button" class="jxh-lnk" id="jxh-more" aria-expanded="false">更多设定</button>
+  </div>
+  <div class="jxh-extra" id="jxh-extra" hidden>
+    <label class="jxh-field">年龄<select id="jxh-age"></select></label>
+    <label class="jxh-field">性别<select id="jxh-sex"></select></label>
+    <span class="jxh-sub">这两项会直接删掉轮格里不合的词。</span>
+  </div>
+
+  <div class="jxh-sent" id="jxh-sent" aria-live="polite"></div>
+
+  <div class="jxh-pick" id="jxh-pick" role="group" aria-label="加哪个滚轮" hidden></div>
+
+  <div class="jxh-bar">
+    <button type="button" class="jxh-btn" id="jxh-copy">复制这句</button>
+    <button type="button" class="jxh-btn is-ghost" id="jxh-roll">换一批</button>
+    <button type="button" class="jxh-btn is-ghost" id="jxh-undo" disabled>撤销</button>
+    <span class="jxh-sub" id="jxh-stat" aria-live="polite"></span>
+  </div>
+
+  <div class="jxh-belt" id="jxh-belt"></div>
+  <details><summary>场合、节日、发送人是怎么改动滚轮的</summary><div id="jxh-how"></div></details>
+</div>
+
+<script>
+(function(){
+  var ROOT=document.getElementById("jxh");
+
+  // ===== 语料（与 v1 同一份，场景表收窄后在载入时重算白/黑名单） =====
+  // 场合表里第一个是「过节」：新年不再是场合，它落在「过节」下面的节日里。
+  var OCC=[["jr","过节"],["sr","生日"],["hy","新婚"],["sx","升学"],["kf","康复"],["sz","升职/开业"]];
+  var REL=[["","不指定"],["ld","领导"],["kh","客户"],["ls","老师"],["zb","长辈"],["fm","父母"],["tx","同学"],["py","朋友"],["lr","恋人"]];
+  // 节日表：[码, 名, 这一节怎么说话]。这一行只在场合「过节」出现，别的场合整行收起。
+  var FEST=[
+    ["yd","元旦","年节开场，和春节共用一批词"],
+    ["lb","腊八","年节开场"],
+    ["xg","小年","年节开场"],
+    ["cj","春节","年节主菜"],
+    ["yx","元宵","年味收尾"],
+    ["qr","情人节","只说喜欢，正式关系那边自己收掉"],
+    ["qm","清明","节令词里只有安康，没有快乐"],
+    ["dw","端午","节令词里只有安康，没有快乐"],
+    ["qx","七夕","情侣向，正式关系那边自己收掉"],
+    ["zh","中秋","团圆和月亮打头"],
+    ["cy","重阳","敬老节，重心在长辈"],
+    ["mq","母亲节","对自己妈说节日好，对别人说替我问好"],
+    ["fq","父亲节","跟母亲相反：话短，不说想念"],
+    ["js","教师节","给老师是谢师，给老领导是谢带"],
+    ["et","儿童节","六一，大朋友也适用"],
+    ["gq","国庆","假期话术"],
+    ["sg","感恩节","通用，谁都适用"],
+    ["sd","圣诞","年轻人的节，正式关系那边收掉"]];
+  // 年节一族：元旦→元宵共用同一批年节词（码写 "xn"），别的节看不到它们。
+  var XNNEX=["yd","lb","xg","cj","yx"];
+  var AGE=[["","不指定"],["kid","学生"],["young","20-35"],["mid","35-55"],["old","55+"]];
+  var SEX=[["","不区分"],["m","男"],["f","女"]];
+  var FORMAL=["ld","kh","ls"],FAMREL=["zb","fm"],PEERS=["tx","py","lr"];
+  // wr 是 v1 里「只提醒不拦」的灰名单；那套红绿灯取消后它不再起作用，只是标注。
+  function I(t,o,bo,nr,wr,a,g,x){return {t:t,o:o||[],bo:bo||[],nr:nr||[],wr:wr||[],a:a||[],g:g||"",x:x||""};}
+
+  var WHEELS=[
+    {k:"open",name:"起句",kind:"按字数：2-10 字",items:[
+      I("生日快乐，不止今天",["sr"],[],["ld","kh"],[],[],"暖"),
+      I("敬颂生辰，得享安康",["sr"],[],[],[],[],"书"),
+      I("恭祝寿辰",["sr"],[],["tx","py","lr"],[],["mid","old"],"书"),
+      I("又大一岁",["sr"],[],["ld","kh","ls","zb"],[],["kid","young"],"网"),
+      I("恭喜恭喜，百年好合",["hy"],[],["ld","kh"],[],[],"暖"),
+      I("新婚快乐",["hy"]),
+      I("金榜题名",["sx"],[],["ld","kh"],[],["kid","young"],"书"),
+      I("恭贺贵府升学之喜",["sx"],[],[],[],[],"书"),
+      I("听说你住院了",["kf"],[],["ld","kh"],[],[],"暖"),
+      I("闻君微恙，盼早康泰",["kf"],[],[],[],[],"书"),
+      I("敬颂大安，愿早恢复",["kf"],[],[],[],[],"书"),
+      I("高升了？该请客",["sz"],[],["ld","kh","ls","zb"],[],["kid","young","mid"],"网"),
+      I("开业大吉",["sz"]),
+      I("一岁一礼一寸欢喜",["sr"],[],["ld","kh","ls","zb"],[],[],"网"),
+      I("天凉好加衣",["kf"],[],["ld","kh"],[],["young","mid","old"],"暖"),
+      I("好久不见",[],["za"],["ld","kh"],[],[],"暖"),
+      // 过节通用：不分哪个节都能开头，也给「发给领导」这种没法直说的关系兜底
+      I("敬贺佳节",["jr"],[],[],[],[],"书"),
+      I("佳节安康",["jr"],[],[],[],[],"书"),
+      I("恭贺贵府之喜",["jr","hy","sx","sz"],[],[],[],[],"书"),
+      I("好日子好时节",["jr"],[],[],[],[],"暖"),
+      I("又到一个好时节",["jr"],[],[],[],[],"暖"),
+      I("喜结良缘",["hy"],[],[],[],[],"书"),
+      I("恭贺高升",["sz"],[],[],[],[],"书"),
+      I("开业志喜",["sz"],[],[],[],[],"书"),
+      I("贵府出了高材生",["sx"],[],[],[],[],"暖")
+    ]},
+    {k:"four",name:"四字",kind:"按字数：4 字",items:[
+      I("万事如意",[],["za"]),
+      I("阖家欢乐",[],["za"],[],PEERS,[],"暖"),
+      I("平安喜乐",[],["za"]),
+      I("诸事顺遂",[],["za"],[],[],[],"书"),
+      I("身体第一",["sr","kf"],[],["ld","kh"]),
+      I("早日康复",["kf"]),
+      I("琴瑟和鸣",["hy"],[],["ld","kh","ls"],[],["young","mid"],"雅"),
+      I("早生贵子",["hy"],[],["ld","kh","ls"],[],[],"暖"),
+      I("鹏程万里",["sx","sz"]),
+      I("前程似锦",["sx","sz"]),
+      I("学业有成",["sx"],[],["ld","kh"],[],["kid","young"]),
+      I("门庭焕彩",["hy"],[],[],[],[],"雅"),
+      I("福寿康宁",["kf","sr"],[],["ld","kh"].concat(PEERS),["ls"],["old"],"书"),
+      I("长命百岁",[],["za","sx"],["ld","kh","tx","py","lr"],[],["old"]),
+      I("一夜暴富",["sz","sr"],[],["ld","kh","ls","zb","fm"],[],["kid","young"],"网"),
+      I("升职加薪",["sz"],[],["ld","kh","ls","zb","fm"],[],["young","mid"],"网"),
+      I("早日退休",[],["za"],["ld","kh","ls","zb","fm"],[],["mid","old"],"网"),
+      I("事业蒸腾",["sz"],[],["lr"]),
+      I("招财进宝",["sz"],[],["ls"],[],["mid","old"]),
+      I("不负韶华",["sx"],[],["ld","kh"],[],[],"网")
+    ]},
+    {k:"seven",name:"七字",kind:"按字数：7 字",items:[
+      I("春风得意马蹄疾",["sx","sz"],[],[],[],[],"雅"),
+      I("一日看尽长安花",["sx"],[],["ld","kh"],[],["kid","young"],"雅"),
+      I("天生我材必有用",["sx","sz"],[],[],[],[],"雅"),
+      I("长风破浪会有时",["sx","sz","kf"],[],[],[],[],"雅"),
+      I("且以深情共白头",["hy"],[],["ld","kh","ls"],[],["young","mid"],"雅"),
+      I("愿有岁月可回首",["hy","sr"],[],["ld","kh"],[],[],"雅"),
+      I("人间有味是清欢",["sr"],[],["ld","kh"],[],[],"雅"),
+      I("从此喜事进家门",["hy"]),
+      I("半窗明月照新书",["sx"],[],[],[],[],"雅"),
+      I("此去应无风雨扰",["za","kf"]),
+      // 过节通用七字：节令诗之外，还得有几句发给谁都不出错的话
+      I("平安二字值千金",["jr"]),
+      I("家和人健百事宁",["jr"],[],[],[],[],"雅"),
+      I("人间至味是团圆",["jr"],[],[],[],[],"雅"),
+      I("且喜人间好时节",["jr"],[],[],[],[],"雅"),
+      I("一年最好是今朝",["jr"]),
+      I("又添一岁又添福",["sr"]),
+      I("愿君长健长欢喜",["sr"],[],[],[],[],"雅"),
+      I("福如东海长流水",["sr"],[],[],[],["mid","old"]),
+      I("花开并蒂百年长",["hy"],[],[],[],[],"雅"),
+      I("琴瑟和鸣春满堂",["hy"],[],[],[],[],"雅")
+    ]},
+    {k:"long",name:"长句",kind:"按字数：7-18 字",items:[
+      I("往后的项目都不用改第八版",[],["za"],["ld","kh","ls","zb"],[],["young","mid"],"网"),
+      I("愿您和家人一年到头身体康健",["sr","kf"],[],[],PEERS,[],"书"),
+      I("往后的功课都比你想象里简单",["sx"],[],["ld","kh"],[],["kid","young"]),
+      I("愿你被偏爱，也敢提要求",["sr"],[],["ld","kh","ls","zb"],[],[],"暖"),
+      I("以后每年的生日我都在",["sr"],[],["ld","kh","ls","zb"],[],["kid","young"],"暖"),
+      I("希望你今年体检报告没有箭头",[],["za"],["ld","kh","ls"],[],["mid","old"],"网"),
+      I("您慢慢养，工作的事我们顶着",["kf"],[],["kh","ls","tx","py","lr"]),
+      I("如有冒犯，请当没看见",[],["za"],["ld","kh","ls","zb"],[],[],"网"),
+      I("祝你赚大钱，然后带我玩",["sz","sr"],[],["ld","kh","ls","zb","fm"],[],["kid","young"],"网"),
+      I("愿这顿喜酒我们还能喝很多次",["hy"],[],["ld","kh","ls"]),
+      I("这一年少熬夜，多睡几个整觉",["sr"],[],["ld","kh","ls","zb"],[],["kid","young","mid"],"暖"),
+      I("愿您带出来的人都靠得住",[],["za","sr","kf","sx"],["kh","ls"].concat(PEERS.concat(["fm","zb"])),[],["mid","old"],"书"),
+      I("家里有我，您安心养",["kf"],[],["kh","ls"],[],[],"暖"),
+      I("敬颂时祺，愿诸事遂意",[],["za"],[],[],[],"书"),
+      I("愿自今往后，所求皆得",[],["za"],[],[],[],"书"),
+      I("喜逢盛事，敬贺寸心",["hy","sx","sz"],[],[],[],[],"书"),
+      I("愿二位同心，白首不相离",["hy"],[],[],[],[],"书"),
+      I("华堂集瑞，愿从此安宁",["qq","hy"],[],[],[],[],"书"),
+      I("愿更上层楼，不负所学",["sx"],[],[],[],[],"书"),
+      I("愿大展经纶，众望所归",["sz"],[],[],[],[],"书"),
+      I("这阵子别一个人扛着",["za","kf"],[],[],[],[],"暖"),
+      I("我在，随时打给我",["za","kf"],[],["ld","kh","ls"],[],[],"暖")
+    ]},
+    {k:"emo",name:"emoji",kind:"代际符号",items:[
+      I(""),I("🙏"),
+      I("🌹🌹🌹",[],["za"],[],[],[],"fam"),
+      I("🙏🙏🙏",[],["za"],[],[],[],"fam"),
+      I("👍🌹",[],["za"],[],[],[],"fam"),
+      I("❤️❤️",[],["za"],[],[],[],"fam"),
+      I("🧧🎊",[],["za"],[],[],[],"fam"),
+      I("🥳✨",[],["za"],[],[],[],"net"),
+      I("🫶🍻",[],["za"],[],[],[],"net"),
+      I("💛🎉",[],["za"],[],[],[],"net"),
+      I("😂🤝",[],["za"],[],[],[],"net")
+    ]},
+    {k:"tail",name:"落款",kind:"收尾",items:[
+      I("敬上",[],[],[],PEERS,[],"书"),
+      I("此致敬礼",[],["za"],[],PEERS,[],"书"),
+      I("抱拳",[],["za"],FORMAL,[],[],"网"),
+      I("么么哒",[],["za"],["ld","kh","ls","zb","fm"],[],["kid","young"],"网"),
+      I("想你的",[],["za"],["ld","kh","ls","zb","fm","tx"],[],[],"暖"),
+      I("你哥们儿",[],["za"],["ld","kh","ls","zb","fm"],[],["kid","young","mid"],"暖"),
+      I("")
+    ]}
+  ];
+
+  // 场景收窄：致哀、乔迁不做（主题是吉祥话）。只服务这两个场景的词整条丢掉，
+  // 顺带把白/黑名单里已经不存在的场景抹掉。
+  var KEEP=OCC.map(function(x){return x[0];});
+  function cut(arr){return arr.filter(function(k){return KEEP.indexOf(k)>=0;});}
+  WHEELS.forEach(function(W){
+    W.items=W.items.filter(function(it){return !it.o.length||cut(it.o).length;});
+    W.items.forEach(function(it){it.o=cut(it.o);it.bo=cut(it.bo);});
+  });
+
+  // ===== 节日语料 =====
+  // 规则只有一条：带节日码的词，只在选中那个节日时出现，而且排在轮子最前面
+  // （摇到哪一格都先带着节令味）。想砍掉某个节日，删它那一整段就行，别的节日不受影响。
+  // FI(节日码, 轮码, 文字, 语域, "不发给谁", "只在哪个年龄段")
+  var FXROWS={open:[],four:[],seven:[],long:[],emo:[],tail:[]};
+  function FI(f,wk,t,g,nr,a){
+    var it=I(t,[],[],(nr||"").split(" ").filter(function(x){return x;}),[],
+      (a||"").split(" ").filter(function(x){return x;}),g||"");
+    it.f=f;FXROWS[wk].push(it);
+  }
+
+  // 元旦
+  FI("yd","open","元旦快乐，新的开始");
+  FI("yd","four","岁序更新","书");
+  FI("yd","four","一元复始","书");
+  FI("yd","seven","从今万象皆新意","雅");
+  FI("yd","long","愿今年比去年更顺一点","暖");
+  FI("yd","emo","🎆✨");
+  // 腊八
+  FI("lb","open","腊八吉庆","书");
+  FI("lb","four","粥暖年丰");
+  FI("lb","four","五谷丰登");
+  FI("lb","seven","一碗粥里有丰年","雅");
+  FI("lb","long","喝完这碗粥，就开始过年了","暖");
+  FI("lb","emo","🥣🌾");
+  // 小年
+  FI("xg","open","小年纳福","书");
+  FI("xg","four","扫尘迎年");
+  FI("xg","seven","窗花贴正又一年");
+  FI("xg","long","扫完屋子，就等着过年了","暖");
+  FI("xg","emo","🏮🧧");
+  // 春节（含除夕）
+  FI("cj","open","春节快乐");
+  FI("cj","open","除夕安康，守岁添寿","书");
+  FI("cj","four","五福临门");
+  FI("cj","four","阖家团圆");
+  FI("cj","four","吉祥如意");
+  FI("cj","four","恭贺新禧","书");
+  FI("cj","seven","爆竹声中一岁除","雅");
+  FI("cj","seven","春风送暖入屠苏","雅");
+  FI("cj","seven","总把新桃换旧符","雅");
+  FI("cj","long","愿新年胜旧年，来年胜过往","书");
+  FI("cj","long","今年也把家里收拾得亮堂","暖");
+  FI("cj","emo","🧨🧧");
+  FI("cj","emo","🏮🎊");
+  // 元宵
+  FI("yx","open","元宵喜乐");
+  FI("yx","four","团团圆圆");
+  FI("yx","four","灯火良宵","雅");
+  FI("yx","seven","东风夜放花千树","雅");
+  FI("yx","long","吃完这碗汤圆，年就算过完了","暖");
+  FI("yx","emo","🏮✨");
+  // 情人节
+  FI("qr","open","情人节快乐");
+  FI("qr","open","今天只说喜欢你","暖","ld kh ls zb fm");
+  FI("qr","four","良辰美景","雅");
+  FI("qr","four","朝朝暮暮","雅","ld kh ls zb fm");
+  FI("qr","seven","愿我如星君如月","雅");
+  FI("qr","seven","只羡鸳鸯不羡仙","雅","ld kh ls");
+  FI("qr","long","今年的人，还是你","暖","ld kh ls zb fm");
+  FI("qr","long","愿你们长长久久","暖");
+  FI("qr","emo","🌹❤️");
+  // 清明
+  FI("qm","open","清明安康");
+  FI("qm","open","清明好时节","书");
+  FI("qm","open","春日清和","书");
+  FI("qm","four","春和景明","书");
+  FI("qm","four","慎终追远","书","",'old');
+  FI("qm","seven","一年最是好春光","雅");
+  FI("qm","seven","且将新火试新茶","雅");
+  FI("qm","long","去看望想念的人，也好好吃饭","暖");
+  FI("qm","emo","🌿🙏");
+  // 端午
+  FI("dw","open","端午安康");
+  FI("dw","open","端午临中夏","雅");
+  FI("dw","open","愿夏日清凉无恙","书");
+  FI("dw","open","粽是平安","网");
+  FI("dw","four","四时康健","书");
+  FI("dw","four","端阳纳吉");
+  FI("dw","four","百病不侵","暖");
+  FI("dw","seven","轻汗微微透碧纨","雅");
+  FI("dw","seven","彩线轻缠红玉臂","雅");
+  FI("dw","long","愿一年到头，无病也无灾","暖");
+  FI("dw","emo","🐉🌿");
+  // 七夕
+  FI("qx","open","七夕快乐");
+  FI("qx","open","今宵银河浅","雅");
+  FI("qx","open","愿有情人终成眷属","书");
+  FI("qx","four","佳期如梦","雅");
+  FI("qx","four","天阶月色","雅");
+  FI("qx","four","两情长久","雅","ld kh ls zb fm");
+  FI("qx","seven","金风玉露一相逢","雅");
+  FI("qx","seven","天阶夜色凉如水","雅");
+  FI("qx","seven","两情若是久长时","雅","ld kh ls");
+  FI("qx","long","愿你们往后，胜却人间无数","雅","ld kh ls");
+  FI("qx","emo","💫🌙","net");
+  // 中秋
+  FI("zh","open","中秋快乐");
+  FI("zh","open","月圆人也圆");
+  FI("zh","four","月满人圆","雅");
+  FI("zh","four","桂香满院","雅");
+  FI("zh","four","花好月圆","雅");
+  FI("zh","seven","暮云收尽溢清寒","雅");
+  FI("zh","seven","银汉无声转玉盘","雅");
+  FI("zh","long","但愿人长久，千里共婵娟","雅");
+  FI("zh","long","愿今年中秋，家里人都齐","暖");
+  FI("zh","emo","🥮🌕");
+  // 重阳
+  FI("cy","open","重阳安康");
+  FI("cy","open","又逢重阳","书");
+  FI("cy","open","共赏秋光","雅");
+  FI("cy","four","岁岁重阳","书");
+  FI("cy","four","登高望远");
+  FI("cy","four","菊有佳色","雅");
+  FI("cy","seven","每逢佳节倍思亲","雅");
+  FI("cy","long","愿您登高望远，身体康健","书");
+  FI("cy","long","愿家里两位老人一年到头都好","暖","","old");
+  FI("cy","emo","🌼🍂");
+  // 母亲节
+  FI("mq","open","妈，节日快乐","暖","ld kh ls tx py lr zb");
+  FI("mq","open","替我向阿姨问好","暖","fm");
+  FI("mq","open","愿令堂安好","书","fm");
+  FI("mq","four","眉眼如初","雅");
+  FI("mq","four","容颜常在");
+  FI("mq","seven","岁月从不败美人","雅");
+  FI("mq","seven","人间五月沐春晖","雅");
+  FI("mq","long","往后的日子，换我来操心","暖","ld kh ls tx py lr zb");
+  FI("mq","long","也替我祝阿姨一切都好","暖","fm");
+  FI("mq","emo","💐🌷");
+  // 父亲节
+  FI("fq","open","爸，节日快乐","暖","ld kh ls zb tx py lr");
+  FI("fq","open","替我向叔叔问好","暖","fm");
+  FI("fq","open","祝令尊身体康健","书","fm");
+  FI("fq","four","父爱无声","暖");
+  FI("fq","four","身体硬朗","暖");
+  FI("fq","seven","愿我爸慢一点老","暖","ld kh ls zb tx py lr");
+  FI("fq","long","他不说，但一直替我兜着","暖","ld kh ls zb tx py lr");
+  FI("fq","long","往后换我替他撑着","暖","ld kh ls zb tx py lr");
+  FI("fq","emo","💪🍺","net");
+  // 教师节
+  FI("js","open","老师，谢谢您","暖","ld kh zb fm tx py lr");
+  FI("js","open","先生安好","书","ld kh tx py lr");
+  FI("js","open","承蒙教诲","书");
+  FI("js","open","谢谢您带过我","暖","lr");
+  FI("js","four","师恩难忘");
+  FI("js","four","桃李芬芳","书");
+  FI("js","four","春风化雨","书");
+  FI("js","seven","令公桃李满天下","雅");
+  FI("js","seven","何用堂前更种花","雅");
+  FI("js","long","您改过的每一本作业，我都记得","暖","ld kh tx py lr");
+  FI("js","long","您指过的路，我一直记着","暖");
+  FI("js","emo","📚🌻");
+  // 儿童节
+  FI("et","open","六一快乐");
+  FI("et","open","祝小朋友节日快乐","暖");
+  FI("et","four","童心未泯");
+  FI("et","four","万事无忧");
+  FI("et","seven","儿童急走追黄蝶","雅");
+  FI("et","long","愿你心里一直住着个小孩","网","ld kh ls");
+  FI("et","long","祝家里的小朋友，一年都顺","暖");
+  FI("et","emo","🧸🎈");
+  // 国庆
+  FI("gq","open","国庆快乐");
+  FI("gq","open","举国同庆","书");
+  FI("gq","open","国庆假期愉快","暖");
+  FI("gq","four","家国平安","书");
+  FI("gq","four","山河无恙","书");
+  FI("gq","seven","山河无恙人团圆","雅");
+  FI("gq","long","假期好好休息，不提工作","网","ld kh");
+  FI("gq","emo","🎉🎊");
+  // 感恩节
+  FI("sg","open","今天想谢谢您");
+  FI("sg","open","感谢一路指点","暖","lr");
+  FI("sg","open","承蒙照顾，记在心里","书");
+  FI("sg","four","感谢有你");
+  FI("sg","four","有幸相识","暖");
+  FI("sg","four","承蒙关照","书");
+  FI("sg","seven","有恩有义有知己");
+  FI("sg","long","愿帮助过你的人，也被人帮","暖");
+  FI("sg","emo","🧡🙏");
+  // 圣诞
+  FI("sd","open","圣诞快乐","暖");
+  FI("sd","open","愿圣诞温暖","暖");
+  FI("sd","open","平安夜好","书");
+  FI("sd","four","炉火正暖","雅");
+  FI("sd","four","圣诞平安");
+  FI("sd","seven","平安夜愿你平安");
+  FI("sd","long","愿今晚的雪，都落在你家窗外","雅");
+  FI("sd","long","Merry Christmas，明年再见","网","ld kh ls");
+  FI("sd","emo","🎄🎅","net");
+  FI("sd","emo","🎁✨","net");
+
+  // 年节一族（元旦·腊八·小年·春节·元宵共用，码写 "xn"）——「新年」不再是场合，它就是这几个节。
+  // 放在最后，这样各节自己的词排在轮子最前，年节通用词跟在后面。
+  FI("xn","open","新年好");
+  FI("xn","open","给您拜个早年","暖","tx py lr","mid old");
+  FI("xn","open","新春快乐，万象更新","书");
+  FI("xn","four","新年大吉");
+  FI("xn","four","岁岁平安");
+  FI("xn","four","年年有余");
+  FI("xn","four","出入平安");
+  FI("xn","seven","竹报平安春满院","雅");
+  FI("xn","seven","愿得年年好风光","雅");
+  FI("xn","long","一年到头，平安顺遂","书");
+  FI("xn","emo","🎊🧧");
+
+  WHEELS.forEach(function(W){W.items=W.items.concat(FXROWS[W.k]);});
+
+  // ===== PURE：发送人 + 参数 = 决定轮格里有什么 =====
+  function norm(s){return (s||"").replace(/[^\u3400-\u4dbf\u4e00-\u9fffA-Za-z0-9]/g,"");}
+  function has(a,v){return a.indexOf(v)>=0;}
+  function name(map,k){for(var i=0;i<map.length;i++){if(map[i][0]===k)return map[i][1];}return k;}
+  function relHide(it,rel){
+    if(!rel)return false;                       // 不指定 = 完整滚轮
+    if(has(it.nr,rel))return true;              // 这条关系写死了不收
+    if(has(FORMAL,rel)&&has(["网","fam","net"],it.g))return true;
+    if(has(FAMREL,rel)&&it.g==="net")return true;
+    return false;
+  }
+  function baseShow(it,S){
+    if(it.o.length&&!has(it.o,S.occ))return false;
+    if(has(it.bo,S.occ))return false;
+    if(S.age&&it.a.length&&!has(it.a,S.age))return false;
+    if(S.sex&&it.x&&it.x!==S.sex)return false;
+    return !relHide(it,S.rel);
+  }
+  function shown(it,S){
+    // 节令词只在「过节」这个场合出现，而且只在它自己那个节（"xn" = 年节一族）
+    if(it.f)return S.occ==="jr"&&fxHit(it,S.fest)&&baseShow(it,S);
+    return baseShow(it,S);
+  }
+  function fxHit(it,code){return !!it.f&&(it.f===code||(it.f==="xn"&&has(XNNEX,code)));}
+  function pool(wi,S){
+    var fx=[],gen=[];
+    WHEELS[wi].items.forEach(function(it){
+      if(shown(it,S))(it.f?fx:gen).push(it);
+    });
+    return fx.concat(gen);
+  }
+  function compose(slots,textOf){
+    var h=[],e=[],t=[];
+    slots.forEach(function(sl){
+      var x=textOf(sl);if(!x)return;
+      if(sl.wi===4)e.push(x);else if(sl.wi===5)t.push(x);else h.push(x);
+    });
+    var s=h.join("，");if(s)s+="。";
+    if(e.length)s+=" "+e.join("");
+    if(t.length)s+=(s?" ":"")+"—— "+t.join("、");
+    return s;
+  }
+  function count(slots,textOf){return norm(compose(slots,textOf)).length;}
+
+  // ===== STATE =====
+  var S={occ:"jr",rel:"",age:"",sex:"",fest:"cj"};
+  // 默认句不再写死起句：起手给三个「按字数长」的轮，起句想要就按 ＋ 自己加。
+  var slots=[{wi:1,i:0,edit:null},{wi:2,i:0,edit:null},{wi:3,i:0,edit:null}];
+  var sel=0,hist=[],hi=-1,ROW=32,built=[],MAXW=WHEELS.length+2;
+
+  function poolOf(sl){return pool(sl.wi,S);}
+  function itemOf(sl){
+    var p=poolOf(sl);if(!p.length)return null;
+    return p[((sl.i%p.length)+p.length)%p.length];
+  }
+  function textOf(sl){
+    if(sl.edit!==null)return sl.edit;
+    var it=itemOf(sl);return it?it.t:"";
+  }
+  // 撤销是一步回到上一个「状态」，不只是上一句：场合、节日、发送人都跟着退
+  function snap(){return JSON.stringify({s:slots,x:sel,p:{occ:S.occ,fest:S.fest,rel:S.rel,age:S.age,sex:S.sex}});}
+  function commit(){
+    var cur=snap();
+    if(hi>=0&&hist[hi]===cur)return;
+    hist=hist.slice(0,hi+1);hist.push(cur);hi=hist.length-1;
+    if(hist.length>40){hist.shift();hi=hist.length-1;}
+  }
+  // 连着一串滚动只算一步，不然撤销要按三十下才退回去
+  var burst={k:-1,t:0};
+  function commitMove(k){
+    var now=Date.now(),cur=snap();
+    if(burst.k===k&&now-burst.t<700){hist[hi]=cur;burst.t=now;return;}
+    burst={k:k,t:now};commit();
+  }
+  function undo(){
+    if(hi<=0)return;
+    hi--;
+    var st=JSON.parse(hist[hi]);
+    slots=st.s;sel=Math.min(st.x,slots.length-1);
+    if(st.p){for(var kk in st.p){if(S[kk]!==st.p[kk])S[kk]=st.p[kk];}}
+    burst.k=-1;                     // 撤销打断连击，之后滚动另算一步
+    tabs();render();
+  }
+  // 参数一变，词可能被收走：先按原文找同一句，找不到就近落到最近的一格
+  // 同一个轮型加两条，换参数时两条会指到同一格；先记下已经被占的词，撞了就往后让
+  function usedNow(){
+    var used={};
+    slots.forEach(function(sl){
+      if(sl.edit!==null){var t=textOf(sl);if(t)used[t]=1;}
+    });
+    return used;
+  }
+  function reconcile(){
+    var tuck=0,used=usedNow();
+    slots.forEach(function(sl){
+      var p=poolOf(sl),want=sl.edit===null?sl.want:null,j=-1;
+      if(want!=null){for(var k=0;k<p.length;k++){if(p[k].t===want){j=k;break;}}}
+      if(j<0)j=p.length?Math.min(sl.i,p.length-1):0;
+      if(p.length&&used[p[j].t]){                     // 这个词前面那个同类轮正在用
+        for(var k=1;k<p.length;k++){
+          var c=(j+k)%p.length;
+          if(!used[p[c].t]){j=c;break;}
+        }
+      }
+      var after=p.length?p[j].t:null;
+      if(sl.edit===null&&after!==want)tuck++;
+      if(sl.edit===null&&after)used[after]=1;
+      sl.i=j;
+    });
+    return tuck;
+  }
+  // 挑了节就该看到这一节的词：还停在通用词上的槽，挪到这个节的第一条节令词
+  function jumpFx(){
+    var used=usedNow();
+    slots.forEach(function(sl){
+      if(sl.edit!==null)return;                       // 自己改过的那段不动
+      var it=itemOf(sl),p=poolOf(sl);
+      if(it&&it.f){if(it.t)used[it.t]=1;return;}       // 已经是节令词，别抢你的位置
+      for(var k=0;k<p.length;k++){
+        if(!p[k].f)continue;
+        if(!used[p[k].t]||k===p.length-1){sl.i=k;used[p[k].t]=1;break;}
+      }
+    });
+  }
+  function setParam(key,val){
+    slots.forEach(function(sl){var it=itemOf(sl);sl.want=it?it.t:null;});
+    S[key]=val;
+    var n=reconcile();
+    if(key==="fest"||(key==="occ"&&val==="jr"))jumpFx();
+    slots.forEach(function(sl){delete sl.want;});
+    commit();tabs();render();
+    if(key==="fest")festStat(val);
+    else if(key==="occ"){
+      if(val==="jr")festStat(S.fest);
+      else stat("这不是过节，节日那行先收起来——轮子只按「"+name(OCC,val)+"」说话。");
+    }
+    else if(n)stat("发送人一换，"+n+" 个词槽跟着收了词——这些轮就是给这个人准备的。");
+  }
+  function fnote(code){
+    for(var i=0;i<FEST.length;i++){if(FEST[i][0]===code)return FEST[i][2];}
+    return "";
+  }
+  // 这个节在当前发送人那边还能用上几个节令词
+  function fxLive(code,rel){
+    var n=0;
+    WHEELS.forEach(function(W,i){
+      pool(i,{occ:"jr",rel:rel==null?S.rel:rel,age:S.age,sex:S.sex,fest:code}).forEach(function(it){
+        if(fxHit(it,code))n++;
+      });
+    });
+    return n;
+  }
+  function fxCount(code){
+    var n=0;
+    WHEELS.forEach(function(W){W.items.forEach(function(it){if(fxHit(it,code))n++;});});
+    return n;
+  }
+  function festStat(code){
+    var all=fxCount(code),live=fxLive(code);
+    stat(name(FEST,code)+"往这套轮里塞了 "+all+" 个节令词"+
+      (live<all?"，发送人「"+name(REL,S.rel)+"」又替你收走 "+(all-live)+" 个":"，第一个就能直接用")+
+      "——"+fnote(code)+"。");
+  }
+
+  // ===== DOM =====
+  var occEl=ROOT.querySelector("#jxh-occ"),relEl=ROOT.querySelector("#jxh-rel"),
+      festRow=ROOT.querySelector("#jxh-fest-row"),
+      festEl=ROOT.querySelector("#jxh-fest"),festNoteEl=ROOT.querySelector("#jxh-fest-note"),
+      ageEl=ROOT.querySelector("#jxh-age"),sexEl=ROOT.querySelector("#jxh-sex"),
+      extraEl=ROOT.querySelector("#jxh-extra"),moreEl=ROOT.querySelector("#jxh-more"),
+      pickEl=ROOT.querySelector("#jxh-pick"),
+      sentEl=ROOT.querySelector("#jxh-sent"),beltEl=ROOT.querySelector("#jxh-belt"),
+      statEl=ROOT.querySelector("#jxh-stat"),undoBtn=ROOT.querySelector("#jxh-undo"),
+      copyBtn=ROOT.querySelector("#jxh-copy"),howEl=ROOT.querySelector("#jxh-how");
+
+  function tabs(){
+    occEl.innerHTML=OCC.map(function(x){
+      return '<button type="button" class="jxh-tab'+(x[0]===S.occ?" is-on":"")+'" data-o="'+x[0]+
+        '" title="'+(x[0]==="jr"?"点开后，下面再挑是哪个节":"这个场合不涉节，节日那行收起")+'">'+x[1]+'</button>';
+    }).join("");
+    relEl.innerHTML=REL.map(function(x){
+      return '<button type="button" class="jxh-ch'+(x[0]===S.rel?" is-on":"")+'" data-r="'+x[0]+'">'+x[1]+'</button>';
+    }).join("");
+    // 节日这行只在「过节」出现；挑好的节留着，切回来还在
+    if(S.occ==="jr"){if(festRow.hasAttribute("hidden"))festRow.removeAttribute("hidden");}
+    else if(!festRow.hasAttribute("hidden"))festRow.setAttribute("hidden","");
+    festEl.innerHTML=FEST.map(function(x){
+      var n=x[0]?fxCount(x[0]):0;
+      return '<button type="button" class="jxh-ch'+(x[0]===S.fest?" is-on":"")+'" data-f="'+x[0]+
+        '" title="'+x[1]+(n?"："+x[2]+"（"+n+" 个节令词）":(x[0]?"："+x[2]:"，也就是平时的样子"))+'">'+
+        x[1]+(n?"<b class=\"jxh-n\">"+n+"</b>":"")+'</button>';
+    }).join("");
+    festNoteEl.textContent=S.fest?fnote(S.fest):"选一个节，轮子换一套";
+  }
+  function fill(el,list,val){
+    el.innerHTML=list.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join("");
+    el.value=val;
+  }
+  function stat(m){statEl.textContent=m;}
+  function sentText(){return compose(slots,textOf);}
+
+  function renderSent(){
+    var last=-1;
+    slots.forEach(function(sl,k){if(sl.wi<=3&&textOf(sl))last=k;});
+    var h="";
+    if(!slots.length)h='<span class="jxh-empty">点下面的 ＋ 加一个滚轮。</span>';
+    slots.forEach(function(sl,k){
+      var t=textOf(sl),nm=WHEELS[sl.wi].name;
+      var pre=sl.wi===4?(k>0?" ":""):(sl.wi===5&&k>0?"—— ":"");
+      var post=sl.wi<=3?(k===last?"。":(k<last?"，":"")):"";
+      h+=pre?'<span class="jxh-sep">'+pre+"</span>":"";
+      h+='<button type="button" class="jxh-cp'+(k===sel?" is-sel":"")+(sl.edit!==null?" is-ed":"")+
+        (t?"":" is-nil")+'" data-k="'+k+'" title="'+nm+(sl.edit!==null?"（自己改的）":"")+'，单击选中，双击改字">'+
+        (t||"（不加）")+'</button>'+post;
+    });
+    if(slots.length<MAXW)h+='<button type="button" class="jxh-add" id="jxh-add" aria-label="加一个滚轮">＋</button>';
+    sentEl.innerHTML=h;
+  }
+  function renderBelt(){
+    beltEl.innerHTML="";built=[];
+    slots.forEach(function(sl,k){
+      // 分母用「同一场合同一节日、不指定发送人」的格数，才看得出这个人筛掉了多少
+      var p=poolOf(sl),all=pool(sl.wi,{occ:S.occ,rel:"",age:S.age,sex:S.sex,fest:S.fest}).length,W=WHEELS[sl.wi];
+      var fxc=0;p.forEach(function(it){if(it.f)fxc++;});
+      var cnt=!p.length?"池空":(S.rel&&p.length<all?p.length+"/"+all+" 格":p.length+" 格");
+      var d=document.createElement("div");
+      d.className="jxh-w"+(k===sel?" is-sel":"");
+      d.innerHTML='<div class="jxh-wh"><b title="'+W.kind+'">'+W.name+'</b><span class="jxh-sub">'+cnt+
+        (fxc?' <b class="jxh-n" title="这个节往里塞的节令词">+'+fxc+' 节</b>':'')+'</span>'+
+        '<button type="button" class="jxh-x" data-k="'+k+
+        '" aria-label="删掉这个滚轮" title="删掉">×</button></div>'+
+        '<div class="jxh-win" tabindex="0" role="listbox" aria-label="'+W.name+' 滚轮"><div class="jxh-list"></div></div>'+
+        '<div class="jxh-nav"><button type="button" data-u="'+k+'" aria-label="上一格">↑</button>'+
+        '<button type="button" data-d="'+k+'" aria-label="下一格">↓</button></div>';
+      beltEl.appendChild(d);
+      var b={sl:sl,k:k,p:p,box:d,win:d.querySelector(".jxh-win"),list:d.querySelector(".jxh-list"),off:0};
+      built.push(b);
+      draw(b);bind(b);
+    });
+  }
+  function draw(b){
+    var h="";
+    for(var k=-1;k<=1;k++){
+      var it=null;
+      if(b.p.length)it=b.p[(((b.sl.i+k)%b.p.length)+b.p.length)%b.p.length];
+      // 手改过的那格，轮上也得显示改完的字，不然轮和句子各说各话
+      var t=k===0&&b.sl.edit!==null?b.sl.edit+"（手改）":(it?(it.t||"（不加）"):"—");
+      h+='<div class="jxh-row '+(k===0?"is-on":"is-dim")+'">'+t+"</div>";
+    }
+    b.list.innerHTML=h;
+    b.list.style.transform="translateY("+b.off+"px)";
+  }
+  function statLine(){
+    var ed=slots.filter(function(s){return s.edit!==null;}).length;
+    stat(count(slots,textOf)+" 字 · "+slots.length+" 个轮"+(ed?" · "+ed+" 段是自己改的":""));
+  }
+  function move(k,dir){
+    var b=built[k];if(!b||b.p.length<2)return;
+    b.sl.edit=null;                 // 再滚就回到词库，手改的那句被覆盖（可撤销）
+    b.sl.i=(b.sl.i+dir+b.p.length)%b.p.length;
+    draw(b);renderSent();commitMove(k);statLine();
+  }
+  function bind(b){
+    var y0=0,on=false;
+    b.win.addEventListener("pointerdown",function(ev){on=true;y0=ev.clientY;b.win.classList.add("is-drag");pick(b.k);});
+    b.win.addEventListener("pointermove",function(ev){
+      if(!on)return;b.off=y0-ev.clientY;b.list.style.transform="translateY("+b.off+"px)";
+    });
+    function end(){
+      if(!on)return;on=false;b.win.classList.remove("is-drag");
+      var steps=Math.round(b.off/ROW);b.off=0;
+      if(steps&&b.p.length){
+        b.sl.edit=null;
+        b.sl.i=((b.sl.i-steps)%b.p.length+b.p.length)%b.p.length;
+      }
+      draw(b);renderSent();commit();
+    }
+    b.win.addEventListener("pointerup",end);
+    b.win.addEventListener("pointerleave",end);
+    b.win.addEventListener("pointercancel",end);
+    b.win.addEventListener("wheel",function(ev){move(b.k,ev.deltaY>0?1:-1);ev.preventDefault();},{passive:false});
+    b.win.addEventListener("keydown",function(ev){
+      if(ev.key==="ArrowUp"){move(b.k,-1);ev.preventDefault();}
+      else if(ev.key==="ArrowDown"){move(b.k,1);ev.preventDefault();}
+      else if(ev.key==="Backspace"||ev.key==="Delete"){drop(b.k);ev.preventDefault();}
+    });
+  }
+  function pick(k){
+    if(sel===k)return;
+    // 只换高亮，不重建整条带：重建会把正在拖拽的节点换掉，指针事件当场断掉
+    sel=k;renderSent();
+    built.forEach(function(b,i){
+      if(i===k)b.box.classList.add("is-sel");else b.box.classList.remove("is-sel");
+    });
+  }
+  // ＋ 不猜你要哪个轮：摊开六个轮型让你点，同一种可以重复加
+  var picking=false;
+  function pickOpen(){return picking;}
+  function showPick(on){
+    picking=on;
+    if(on){pickEl.removeAttribute("hidden");picker();}else pickEl.setAttribute("hidden","");
+  }
+  function picker(){
+    if(!picking)return;
+    pickEl.innerHTML='<span class="jxh-lab">加哪个轮</span>'+WHEELS.map(function(W,i){
+      var cnt=0;slots.forEach(function(s){if(s.wi===i)cnt++;});
+      var c=pool(i,S).length;
+      return '<button type="button" class="jxh-ch" data-w="'+i+'" title="'+W.kind+"，现在能摇出 "+c+" 格"+
+        (cnt?"；句子里已经有 "+cnt+" 个":"")+'">'+W.name+(cnt?"×"+cnt:"")+(c?"":"（这个参数下没词）")+'</button>';
+    }).join("")+'<button type="button" class="jxh-lnk" id="jxh-pick-x">先不加</button>';
+  }
+  function togglePick(){
+    if(pickOpen()){showPick(false);statLine();return;}
+    if(slots.length>=MAXW){stat("最多 "+MAXW+" 个轮，再多就成了报菜名。");return;}
+    showPick(true);
+    stat("要加哪种轮？同一种能重复加，两个「四字」各摇各的。");
+  }
+  function addWheel(wi){
+    if(slots.length>=MAXW){stat("最多 "+MAXW+" 个轮，再多就成了报菜名。");return;}
+    // 新轮子从还没用过的那格起，不然加第二个「四字」出来是同一句
+    var p=pool(wi,S),i=0;
+    if(p.length){
+      var used={};slots.forEach(function(s){var t=textOf(s);if(t)used[t]=1;});
+      for(var k=0;k<p.length;k++){if(!used[p[k].t]){i=k;break;}}
+    }
+    pickEl.setAttribute("hidden","");
+    slots.push({wi:wi,i:i,edit:null});sel=slots.length-1;commit();render();
+    stat("加了个「"+WHEELS[wi].name+"」轮——和原来那个是两条轮，各摇各的。");
+  }
+  function drop(k){
+    if(!slots.length)return;
+    slots.splice(k,1);sel=Math.max(0,Math.min(sel,slots.length-1));
+    commit();render();
+  }
+  function roll(){
+    // 同一个轮型加了两条时，换一批别撞词：先记下已有的句子，再逐条挑不重样的
+    var used={};
+    slots.forEach(function(sl){if(sl.edit!==null){var t=textOf(sl);if(t)used[t]=1;}});
+    slots.forEach(function(sl){
+      if(sl.edit!==null)return;              // 自己改过的那段留着，只换机器给的
+      var p=poolOf(sl);if(!p.length)return;
+      var j0=Math.floor(Math.random()*p.length),hit=(j0%p.length+p.length)%p.length;
+      for(var k=0;k<p.length;k++){
+        var j=(j0+k)%p.length;
+        if(!used[p[j].t]){hit=j;break;}
+      }
+      sl.i=hit;used[p[hit].t]=1;
+    });
+    commit();render();          // 状态行已经是新的字数，不用再报一句
+  }
+  function editSlot(k){
+    var b=built[k];if(!b)return;
+    var inp=document.createElement("input");
+    inp.className="jxh-in";inp.value=textOf(b.sl);
+    inp.setAttribute("data-k",String(k));
+    var chip=sentEl.querySelector('[data-k="'+k+'"]');
+    if(!chip)return;
+    chip.parentNode.replaceChild(inp,chip);
+    inp.focus();inp.select();
+    var done=false;
+    function close(ok){
+      if(done)return;done=true;
+      // 改字算一步，不然撤销会连着把「选节日」一起退掉，跳两级
+      if(ok){var v=inp.value.trim();b.sl.edit=v===""?null:v;commit();}
+      render();
+    }
+    inp.addEventListener("blur",function(){close(true);});
+    inp.addEventListener("keydown",function(ev){
+      if(ev.key==="Enter")close(true);
+      else if(ev.key==="Escape")close(false);
+    });
+  }
+  function copy(){
+    var txt=sentText();
+    if(!txt){stat("句子还是空的。");return;}
+    function fallback(){
+      var ta=document.createElement("textarea"),done=false;
+      ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+      beltEl.appendChild(ta);
+      try{ta.select();done=!!(document.execCommand&&document.execCommand("copy"));}catch(e){done=false;}
+      if(done){beltEl.removeChild(ta);stat("已复制到剪贴板");flash();}
+      else stat("复制被拦：文本已替你选好，按 Ctrl+C");   // 留着选中状态，键盘还能接上
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){stat("已复制到剪贴板");flash();},fallback);
+    }else fallback();
+  }
+  function flash(){
+    copyBtn.textContent="已复制 ✓";
+    setTimeout(function(){copyBtn.textContent="复制这句";},1200);
+  }
+  function how(){
+    var orows=OCC.map(function(x){
+      var n=0;
+      WHEELS.forEach(function(W,i){
+        n+=pool(i,{occ:x[0],rel:S.rel,age:S.age,sex:S.sex,fest:x[0]==="jr"?S.fest:""}).length;
+      });
+      return "<tr><td class='k'>"+x[1]+"</td><td>"+n+" 格</td><td>"+
+        (x[0]==="jr"?"挑完场合再挑节，节令词排在每轮最前":"跟节无关，节日那行当场收起")+"</td></tr>";
+    }).join("");
+    var rows=REL.map(function(x){
+      var n=0;
+      WHEELS.forEach(function(W,i){
+        var T={occ:S.occ,rel:x[0],age:S.age,sex:S.sex,fest:S.fest};
+        n+=pool(i,T).length;
+      });
+      var rule=!x[0]?"全部词都在，自己挑着发":
+        has(FORMAL,x[0])?"屏蔽网络语域、长辈符号，以及写死「不发给这条关系」的词":
+        has(FAMREL,x[0])?"屏蔽 🥳✨ 这类晚辈符号":
+        "只挡写死「不发给这条关系」的词，玩笑话留着";
+      return "<tr><td class='k'>"+x[1]+"</td><td>"+n+" 格</td><td>"+rule+"</td></tr>";
+    }).join("");
+    var frows=FEST.map(function(x){
+      return "<tr><td class='k'>"+x[1]+"</td><td>"+fxLive(x[0])+"/"+fxCount(x[0])+" 格</td><td>"+x[2]+"</td></tr>";
+    }).join("");
+    howEl.innerHTML='<div class="jxh-cap">场合 → 节日只挂在「过节」这一档下面</div><table><tbody>'+
+      orows+"</tbody></table>"+
+      '<div class="jxh-cap">节日 → 塞进多少节令词（左边是当前发送人还能用上的）</div><table><tbody>'+frows+"</tbody></table>"+
+      '<div class="jxh-cap">发送人 → 这套轮还剩多少格</div><table><tbody>'+rows+"</tbody></table>"+
+      '<div class="jxh-sub" style="margin-top:8px">按当前场合「'+name(OCC,S.occ)+
+      "」和发送人「"+name(REL,S.rel)+"」统计。不想要哪个节，照第二张表删掉它那段语料就行；"+
+      "标 \"xn\" 的那批是年节通用（元旦到元宵共用），删的时候别只删一个节。</div>";
+  }
+  function render(){
+    renderSent();renderBelt();picker();how();
+    undoBtn.disabled=hi<=0;
+    statLine();
+  }
+
+  // ===== 事件 =====
+  occEl.addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-o]");if(b)setParam("occ",b.getAttribute("data-o"));
+  });
+  relEl.addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-r]");if(b)setParam("rel",b.getAttribute("data-r"));
+  });
+  festEl.addEventListener("click",function(ev){
+    var b=ev.target.closest("[data-f]");if(b)setParam("fest",b.getAttribute("data-f"));
+  });
+  pickEl.addEventListener("click",function(ev){
+    if(ev.target.closest("#jxh-pick-x")){togglePick();return;}
+    var b=ev.target.closest("[data-w]");if(b)addWheel(+b.getAttribute("data-w"));
+  });
+  moreEl.addEventListener("click",function(){
+    var open=extraEl.hasAttribute("hidden");
+    if(open)extraEl.removeAttribute("hidden");else extraEl.setAttribute("hidden","");
+    moreEl.setAttribute("aria-expanded",open?"true":"false");
+  });
+  ageEl.addEventListener("change",function(){setParam("age",ageEl.value);});
+  sexEl.addEventListener("change",function(){setParam("sex",sexEl.value);});
+  sentEl.addEventListener("click",function(ev){
+    if(ev.target.tagName==="INPUT")return;              // 正在改字，别把输入框重建成词槽
+    if(ev.target.closest("#jxh-add")){togglePick();return;}
+    var b=ev.target.closest("[data-k]");if(b)pick(+b.getAttribute("data-k"));
+  });
+  sentEl.addEventListener("dblclick",function(ev){
+    if(ev.target.tagName==="INPUT")return;
+    var b=ev.target.closest("[data-k]");if(b)editSlot(+b.getAttribute("data-k"));
+  });
+  beltEl.addEventListener("click",function(ev){
+    var x=ev.target.closest(".jxh-x");if(x){drop(+x.getAttribute("data-k"));return;}
+    var u=ev.target.closest("[data-u]"),d=ev.target.closest("[data-d]");
+    if(u)move(+u.getAttribute("data-u"),-1);
+    else if(d)move(+d.getAttribute("data-d"),1);
+  });
+  ROOT.addEventListener("keydown",function(ev){
+    if((ev.ctrlKey||ev.metaKey)&&ev.key.toLowerCase()==="z"){undo();ev.preventDefault();}
+    else if(ev.key==="Escape"&&pickOpen()){showPick(false);statLine();}
+  });
+  undoBtn.addEventListener("click",undo);
+  copyBtn.addEventListener("click",copy);
+  ROOT.querySelector("#jxh-roll").addEventListener("click",roll);
+
+  // ===== 起步 =====
+  tabs();
+  fill(ageEl,AGE,S.age);fill(sexEl,SEX,S.sex);
+  hist=[snap()];hi=0;
+  render();
+})();
+</script>
+  </main>
+  <div class="foot"><span>纯静态单文件</span><span>不联网</span><span>不保存任何输入</span></div>
+</div>
+</body>
+</html>
