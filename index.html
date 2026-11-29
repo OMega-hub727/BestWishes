@@ -49,6 +49,7 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   #jxh .jxh-ch{appearance:none;background:transparent;border:1px solid var(--border-standard);border-radius:6px;
     padding:5px 9px;min-height:32px;cursor:pointer;font-weight:400}
   #jxh .jxh-ch.is-on{border-color:var(--seed-primary);background:var(--fill-2);font-weight:500}
+  #jxh .jxh-ch.is-off{opacity:.38;cursor:not-allowed;border-style:dashed;color:var(--seed-muted)}
   #jxh .jxh-lnk{appearance:none;background:none;border:0;padding:6px 4px;min-height:32px;cursor:pointer;
     color:var(--seed-muted);text-decoration:underline;font-size:12px}
   #jxh .jxh-extra{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0;padding:10px;
@@ -195,6 +196,10 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
   var AGE=[["","不指定"],["kid","学生"],["young","20-35"],["mid","35-55"],["old","55+"]];
   var SEX=[["","不区分"],["m","男"],["f","女"]];
   var FORMAL=["ld","kh","ls"],FAMREL=["zb","fm"],PEERS=["tx","py","lr"];
+  // 荒谬搭配：这个场合发给这个人，话根本开不了口（父母新婚、老师升学这类）。
+  // 表里收谁，界面上那颗 chip 就灰掉点不动；setParam 也会把送错的发送人请回「不指定」。
+  var ABSURD={hy:["fm","zb"],sx:["ld","kh","ls","zb","fm"]};
+  function absurdRel(o,r){return !!ABSURD[o]&&has(ABSURD[o],r);}
   // wr 是 v1 里「只提醒不拦」的灰名单；那套红绿灯取消后它不再起作用，只是标注。
   function I(t,o,bo,nr,wr,a,g,x){return {t:t,o:o||[],bo:bo||[],nr:nr||[],wr:wr||[],a:a||[],g:g||"",x:x||""};}
 
@@ -926,6 +931,9 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     });
   }
   function setParam(key,val){
+    if(key==="rel"&&absurdRel(S.occ,val))return;       // 荒谬搭配：chip 已经灰掉，这里再挡一道
+    var back="";
+    if(key==="occ"&&absurdRel(val,S.rel)){back=S.rel;S.rel="";}
     slots.forEach(function(sl){var it=itemOf(sl);sl.want=it?it.t:null;});
     S[key]=val;
     var n=reconcile();
@@ -935,7 +943,8 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
     if(key==="fest")festStat(val);
     else if(key==="occ"){
       if(val==="jr")festStat(S.fest);
-      else stat("这不是过节，节日那行先收起来——轮子只按「"+name(OCC,val)+"」说话。");
+      else stat("这不是过节，节日那行先收起来——轮子只按「"+name(OCC,val)+"」说话。"
+        +(back?"「"+name(REL,back)+"」配这个场合开不了口，发送人先回到不指定。":""));
     }
     else if(key==="rel") stat(S.rel
       ?"发送人一换，不合的词都收走了——这些轮就是给这个人准备的。"
@@ -967,7 +976,9 @@ body{background:#f7f1e6;color:var(--seed-fg);font-family:var(--font-sans);
         '" title="'+(x[0]==="jr"?"点开后，下面再挑是哪个节":"这个场合不涉节，节日那行收起")+'">'+x[1]+'</button>';
     }).join("");
     relEl.innerHTML=REL.map(function(x){
-      return '<button type="button" class="jxh-ch'+(x[0]===S.rel?" is-on":"")+'" data-r="'+x[0]+'">'+x[1]+'</button>';
+      var off=absurdRel(S.occ,x[0]);
+      return '<button type="button" class="jxh-ch'+(x[0]===S.rel?" is-on":"")+(off?" is-off":"")+
+        '" data-r="'+x[0]+'"'+(off?' disabled title="这个场合发给「'+x[1]+'」开不了口"':"")+'>'+x[1]+'</button>';
     }).join("");
     // 节日这行只在「过节」出现；挑好的节留着，切回来还在
     if(S.occ==="jr"){if(festRow.hasAttribute("hidden"))festRow.removeAttribute("hidden");}
